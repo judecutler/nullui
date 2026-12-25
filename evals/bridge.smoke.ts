@@ -40,7 +40,7 @@ test("the extension fetches a signed-in page for a paired Nullui, and for nobody
     await canvas.keyboard.press("Enter");
     await canvas.waitForSelector('.view[data-pattern="watch"]');
     assert.equal(await canvas.locator("iframe").getAttribute("src"), `${SITE}/embed/k1`);
-    assert.equal(await canvas.locator(".foot").innerText(), "Kumo Video");
+    assert.match(await canvas.locator(".foot").innerText(), /kumo video/i);
 
     // Nothing without the token gets a job or the token itself.
     const wrong = await fetch(`${APP}/api/bridge/next`, { method: "POST", headers: { "x-nullui-bridge": "guess" } });

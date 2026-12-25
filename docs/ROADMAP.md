@@ -33,10 +33,10 @@ Each work session starts here. Ask the four questions, do the top unblocked item
 
 Unblocked, no owner needed:
 
-- [ ] Eval set: fifty prompts across the verbs, with expected intent, scored by `npm run eval`. Report rule-parser accuracy.
-- [ ] Widen the rule parser where the eval set shows misses.
+- [x] Eval set: 50 dev and 20 held-out prompts, scored by `npm run eval`. Rules alone went from 70% to 100% on dev after tuning, and from 55% to 75% on the held-out prompts, which were never used for tuning. The held-out number is the honest one. The remaining quarter is the model's job.
+- [x] Widen the rule parser where the dev set shows misses. It now emits `compare` and `find`, which get an honest miss until research views exist.
 - [ ] Research pattern (`compare`, `answer with sources`) built against fixture search results, with the quarantine boundary and an injection test.
-- [ ] Short events in the week grid show no title. Give them a label beside the block.
+- [x] Short events in the week grid carry their title beneath the block.
 - [ ] Drag a ghost event to move it. Drag across a day to propose a time.
 - [ ] Phone-width layout.
 - [ ] Capsules: sandboxed generated functions, starting with a unit converter written by hand as the reference.

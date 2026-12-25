@@ -26,7 +26,7 @@ export function parseWhen(text: string, now: Date): { start: Date; rest: string 
   const timeRe = /\b(?:at\s+)?(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\b/;
   const dm = dayRe.exec(t);
   if (!dm) return null;
-  const without = t.replace(dm[0], " ");
+  const without = t.replace(dm[0], " ").replace(/\bnoon\b/, "12pm").replace(/\bmidnight\b/, "12am");
   const tm = timeRe.exec(without);
   if (!tm) return null;
   let h = Number(tm[1]);

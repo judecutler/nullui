@@ -178,6 +178,13 @@ test("the gate repairs views that break the craft rules", () => {
   assert.ok(repairs.length >= 3);
 });
 
+test("the rule parser holds its eval scores", async () => {
+  const { score } = await import("../../../evals/run.ts");
+  const set = JSON.parse((await import("node:fs")).readFileSync(new URL("../../../evals/prompts.json", import.meta.url), "utf8"));
+  assert.equal((await score(set.dev)).misses.length, 0, "dev prompts are the ones the rules were tuned on");
+  assert.ok((await score(set.holdout)).right >= 15, "holdout prompts were never tuned on. 15 of 20 is the measured floor");
+});
+
 test("time reading", () => {
   assert.equal(parseWhen("lunch fri 12:30", NOW)!.start.getDate(), 1);
   assert.equal(parseWhen("call monday 8am", NOW)!.start.getDate(), 4, "monday 8am has passed, so next monday");

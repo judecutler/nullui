@@ -41,6 +41,7 @@ npm run e2e:desktop  # the Electron shell, and the browser extension in Chrome
 | Speculation while typing | Tested |
 | Patterns: answer, decide, watch, track, agenda, compose, read | Tested, and checked by eye from screenshots |
 | Design gate | Tested |
+| Rule parser accuracy (`npm run eval`) | 50 of 50 on the prompts it was tuned on. 15 of 20 on held-out prompts it was never tuned on |
 | Actions with undo, mail held for the undo window | Tested |
 | Learning a rephrase after a miss | Tested |
 | Restyle by prompt, kept across views | Tested |

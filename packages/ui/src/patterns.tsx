@@ -95,7 +95,9 @@ function Week({ monday, cols, from, to, height, events, slots = [], chosen, lit,
           {events.filter((e) => sameDay(parse(e.start), d)).map((e) =>
             e.ghost
               ? <button key={e.id} className="ev ghost" style={box(e.start, e.end)} onClick={onGhost}>{e.title}</button>
-              : <div key={e.id} className="ev" title={e.title} style={box(e.start, e.end)}>{hours(e.end) - hours(e.start) >= roomFor ? e.title : ""}</div>)}
+              : hours(e.end) - hours(e.start) >= roomFor
+                ? <div key={e.id} className="ev" style={box(e.start, e.end)}>{e.title}</div>
+                : <div key={e.id} className="ev tight" style={box(e.start, e.end)}><span>{e.title}</span></div>)}
           {slots.map((s, i) => sameDay(parse(s.start), d) && (
             <button key={s.start} aria-label={s.spoken} className={`ev slot ${chosen === i ? "on" : ""} ${lit === i ? "lit" : ""}`} style={box(s.start, s.end)}
               onMouseEnter={() => onLit?.(i)} onMouseLeave={() => onLit?.(null)} onClick={() => onSlot?.(i)} />

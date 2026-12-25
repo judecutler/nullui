@@ -1,0 +1,312 @@
+{
+ "note": "Prompts and expected intents, written by hand before any tuning. The rule parser is tuned on dev only. Holdout is scored but never used to change the parser, so it is the honest number.",
+ "contacts": [
+  "Dana Okafor",
+  "Mom"
+ ],
+ "dev": [
+  {
+   "prompt": "cat video",
+   "verb": "watch"
+  },
+  {
+   "prompt": "watch keyboard cat",
+   "verb": "watch"
+  },
+  {
+   "prompt": "show me goofy skibidi toilet memes",
+   "verb": "watch"
+  },
+  {
+   "prompt": "lofi beats to study to",
+   "verb": "watch"
+  },
+  {
+   "prompt": "play the new kendrick song",
+   "verb": "watch"
+  },
+  {
+   "prompt": "trailer for dune 3",
+   "verb": "watch"
+  },
+  {
+   "prompt": "how to tie a bowline",
+   "verb": "watch"
+  },
+  {
+   "prompt": "next",
+   "verb": "watch",
+   "viewing": "watch"
+  },
+  {
+   "prompt": "skip",
+   "verb": "watch",
+   "viewing": "watch"
+  },
+  {
+   "prompt": "previous",
+   "verb": "watch",
+   "viewing": "watch"
+  },
+  {
+   "prompt": "weather this weekend",
+   "verb": "track"
+  },
+  {
+   "prompt": "will it rain tomorrow",
+   "verb": "track"
+  },
+  {
+   "prompt": "forecast in osaka",
+   "verb": "track"
+  },
+  {
+   "prompt": "do i need an umbrella",
+   "verb": "track"
+  },
+  {
+   "prompt": "how cold is it outside",
+   "verb": "track"
+  },
+  {
+   "prompt": "is it going to snow in sapporo this week",
+   "verb": "track"
+  },
+  {
+   "prompt": "anything important today?",
+   "verb": "brief"
+  },
+  {
+   "prompt": "what did i miss",
+   "verb": "brief"
+  },
+  {
+   "prompt": "catch me up",
+   "verb": "brief"
+  },
+  {
+   "prompt": "morning",
+   "verb": "brief"
+  },
+  {
+   "prompt": "what's going on today",
+   "verb": "brief"
+  },
+  {
+   "prompt": "anything from mom?",
+   "verb": "message",
+   "object": "Mom"
+  },
+  {
+   "prompt": "dana",
+   "verb": "message",
+   "object": "Dana Okafor"
+  },
+  {
+   "prompt": "email dana",
+   "verb": "message",
+   "object": "Dana Okafor"
+  },
+  {
+   "prompt": "inbox",
+   "verb": "message"
+  },
+  {
+   "prompt": "did mom write back",
+   "verb": "message",
+   "object": "Mom"
+  },
+  {
+   "prompt": "reply that i'll be there sunday",
+   "verb": "message",
+   "viewing": "compose"
+  },
+  {
+   "prompt": "tell her yes",
+   "verb": "message",
+   "viewing": "compose"
+  },
+  {
+   "prompt": "write back to dana saying thursday works",
+   "verb": "message",
+   "object": "Dana Okafor"
+  },
+  {
+   "prompt": "check my mail",
+   "verb": "message"
+  },
+  {
+   "prompt": "what's on this week",
+   "verb": "schedule"
+  },
+  {
+   "prompt": "am i free friday afternoon",
+   "verb": "schedule"
+  },
+  {
+   "prompt": "dentist tuesday 3pm",
+   "verb": "schedule"
+  },
+  {
+   "prompt": "lunch with kenji tomorrow at noon",
+   "verb": "schedule"
+  },
+  {
+   "prompt": "my calendar",
+   "verb": "schedule"
+  },
+  {
+   "prompt": "book a haircut saturday 11am",
+   "verb": "schedule"
+  },
+  {
+   "prompt": "what do i have next week",
+   "verb": "schedule"
+  },
+  {
+   "prompt": "when is my next meeting",
+   "verb": "schedule"
+  },
+  {
+   "prompt": "what is wabi-sabi",
+   "verb": "read"
+  },
+  {
+   "prompt": "who was ada lovelace",
+   "verb": "read"
+  },
+  {
+   "prompt": "explain the krebs cycle",
+   "verb": "read"
+  },
+  {
+   "prompt": "tell me about the meiji restoration",
+   "verb": "read"
+  },
+  {
+   "prompt": "define entropy",
+   "verb": "read"
+  },
+  {
+   "prompt": "how tall is mount fuji",
+   "verb": "read"
+  },
+  {
+   "prompt": "make it darker and bigger",
+   "verb": "adjust",
+   "viewing": "read"
+  },
+  {
+   "prompt": "smaller",
+   "verb": "adjust",
+   "viewing": "answer"
+  },
+  {
+   "prompt": "lighter",
+   "verb": "adjust",
+   "viewing": "track"
+  },
+  {
+   "prompt": "back",
+   "verb": "navigate",
+   "viewing": "watch"
+  },
+  {
+   "prompt": "compare the three best e-ink tablets",
+   "verb": "compare"
+  },
+  {
+   "prompt": "find me a standing desk under 400",
+   "verb": "find"
+  }
+ ],
+ "holdout": [
+  {
+   "prompt": "funny dog videos",
+   "verb": "watch"
+  },
+  {
+   "prompt": "put on some jazz",
+   "verb": "watch"
+  },
+  {
+   "prompt": "one more",
+   "verb": "watch",
+   "viewing": "watch"
+  },
+  {
+   "prompt": "go back one",
+   "verb": "watch",
+   "viewing": "watch"
+  },
+  {
+   "prompt": "is it hot in bangkok",
+   "verb": "track"
+  },
+  {
+   "prompt": "should i bring a jacket tonight",
+   "verb": "track"
+  },
+  {
+   "prompt": "anything urgent",
+   "verb": "brief"
+  },
+  {
+   "prompt": "what's new",
+   "verb": "brief"
+  },
+  {
+   "prompt": "mom",
+   "verb": "message",
+   "object": "Mom"
+  },
+  {
+   "prompt": "what did dana want",
+   "verb": "message",
+   "object": "Dana Okafor"
+  },
+  {
+   "prompt": "say thanks",
+   "verb": "message",
+   "viewing": "compose"
+  },
+  {
+   "prompt": "coffee with priya thursday 10",
+   "verb": "schedule"
+  },
+  {
+   "prompt": "show my week",
+   "verb": "schedule"
+  },
+  {
+   "prompt": "am i busy tomorrow",
+   "verb": "schedule"
+  },
+  {
+   "prompt": "who is hayao miyazaki",
+   "verb": "read"
+  },
+  {
+   "prompt": "what's a monad",
+   "verb": "read"
+  },
+  {
+   "prompt": "history of the fax machine",
+   "verb": "read"
+  },
+  {
+   "prompt": "bigger text",
+   "verb": "adjust",
+   "viewing": "read"
+  },
+  {
+   "prompt": "go back",
+   "verb": "navigate",
+   "viewing": "answer"
+  },
+  {
+   "prompt": "best noise cancelling headphones",
+   "verb": "compare"
+  }
+ ]
+}

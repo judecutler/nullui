@@ -10,7 +10,8 @@
     "desktop": "npm run build && electron apps/desktop/main.cjs",
     "test": "tsc --noEmit && node --import tsx --test packages/*/test/*.test.ts",
     "e2e": "npm run build && node --import tsx --test evals/*.e2e.ts",
-    "e2e:desktop": "npm run build && xvfb-run -a node --import tsx --test evals/desktop.smoke.ts evals/bridge.smoke.ts"
+    "e2e:desktop": "npm run build && xvfb-run -a node --import tsx --test evals/desktop.smoke.ts evals/bridge.smoke.ts",
+    "eval": "tsx evals/run.ts"
   },
   "dependencies": {
     "zod": "^3.23.8"

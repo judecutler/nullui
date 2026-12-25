@@ -25,22 +25,27 @@ export function parseIntent(raw: string, ctx: Context): Intent {
 
   const contact = ctx.contacts.find((c) => c.toLowerCase().split(" ").some((w) => new RegExp(`\\b${w}\\b`).test(t)));
   if (contact) return mk(raw, "message", contact);
-  if (/\b(anything (important|new|urgent)|what did i miss|catch me up|what'?s new)\b/.test(t) || t === "today") return mk(raw, "brief");
-  if (/^(e?mail|inbox|messages?)$/.test(t)) return mk(raw, "message");
+  if (/\b(anything (important|new|urgent)|what did i miss|catch me up|what'?s new|what'?s (going on|happening|up)( today)?)\b/.test(t) || /^(today|(good )?morning|hi|hello|hey)$/.test(t)) return mk(raw, "brief");
+  if (/^(check |open |show )?(my )?(e?mail|inbox|messages?)$/.test(t)) return mk(raw, "message");
 
   const when = parseWhen(t, ctx.now);
   if (when && when.rest && !/\b(weather|forecast)\b/.test(t)) return mk(raw, "schedule", when.rest, { start: iso(when.start), create: "1" });
-  if (/\b(what'?s on|calendar|agenda|my (week|schedule|day)|am i free)\b/.test(t)) return mk(raw, "schedule", "", { week: /next week/.test(t) ? "next" : "this" });
+  if (/\b(what'?s on|calendar|agenda|my (week|schedule|day)|am i (free|busy)|what do i have|my next (meeting|call|appointment))\b/.test(t)) return mk(raw, "schedule", "", { week: /next week/.test(t) ? "next" : "this" });
 
-  if (/\b(weather|forecast|rain|temperature|umbrella)\b/.test(t)) {
+  if (/\b(weather|forecast|rain(ing|y)?|snow(ing|y)?|temperature|umbrella|degrees|sunny|windy|humid|storm)\b/.test(t) || /\b(how|is it|will it be) (\w+ )?(cold|hot|warm|chilly|freezing)\b/.test(t)) {
     const place = /\bin ([a-z .'-]+?)(?: this| next| today| tomorrow|$)/.exec(t)?.[1]?.trim();
     return mk(raw, "track", "weather", { ...(place ? { place } : {}), ...(/weekend/.test(t) ? { span: "weekend" } : {}) });
   }
 
-  if (/\b(videos?|watch|clips?|trailer)\b/.test(t)) return mk(raw, "watch", t.replace(/^(watch|show me|play|find)\s+/, "").replace(/^(a|an|some|the)\s+/, ""));
+  if (/^(compare|which is better)\b|\bvs\.?\b|\bversus\b|^(the )?(best|top|cheapest)\b/.test(t)) return mk(raw, "compare", t.replace(/^compare\s+/, ""));
+  if (/^(find|buy|order|shop for|get) (me )?/.test(t)) return mk(raw, "find", t.replace(/^(find|buy|order|shop for|get) (me )?(an? |some |the )?/, ""));
+  if (/\b(videos?|watch|clips?|trailer|memes?|songs?|music|beats|playlist|album|mix)\b/.test(t) || /^(play|listen to|put on)\b/.test(t) || /^how to\b/.test(t)) return mk(raw, "watch", t.replace(/^(watch|show me|play|listen to|put on)\s+/, "").replace(/^(a|an|some|the)\s+/, ""));
 
-  const what = /^(?:what is|what'?s|what are|who is|who was|tell me about|define|explain)\s+(?:an? |the )?(.+)$/.exec(t);
+  const what = /^(?:what is|what'?s|what are|what was|who is|who was|tell me about|define|explain)\s+(?:an? |the )?(.+)$/.exec(t);
   if (what) return mk(raw, "read", what[1]!);
+  // A factual question about a thing. The thing is whatever follows the question words.
+  const fact = /^(?:how (?:tall|big|old|far|long|many|much|heavy|fast|deep)|when (?:was|is|did)|where (?:is|was))\s+(?:is |are |was |does |did )?(?:an? |the )?(.+)$/.exec(t);
+  if (fact) return mk(raw, "read", fact[1]!);
 
   return mk(raw, "unknown", t);
 }
