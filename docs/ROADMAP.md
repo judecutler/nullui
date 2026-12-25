@@ -9,25 +9,27 @@ Each work session starts here. Ask the four questions, do the top unblocked item
 3. What is missing?
 4. What is too much?
 
-## Review, 26 Dec 2026
+## Review, 26 Dec 2026, end of the first night
 
-**How close.** The product loop is real: an empty page, a typed prompt, a designed answer, an action with undo, and learning from use. The connection to the user's own browser works against a test site. What stands between this and a product someone could use daily is real data. Nothing has yet touched a live site or a real account. I would put it at a convincing demo and roughly a third of the way to the prototype defined in `PLAN.md`.
+**How close.** Everything that can be built and checked without the outside world is in place and tested: the page, eight patterns, tiered resolution, learning, undo, the profile, the design system, recipes as data, the site protocol reader, and the browser connection. None of it has met the outside world. No recipe has run against its live site, no real account has been read, and no real model has answered. So it is still a convincing demo. The distance to the prototype in `PLAN.md` is now mostly contact with reality, not missing code. I would put it at about half.
 
-**What is missing, in order of how much it blocks.**
+**What is missing, in order.**
 
-1. Live verification of the four recipes. Blocked on network access to the sites.
-2. Real mail and calendar through the browser connection. Needs recipes for one mail and one calendar provider, and the owner at their machine.
-3. A model in the loop: intent parsing measured on an eval set, then recipe writing for unknown sites. Blocked on a working model adapter.
-4. Research and comparison views with cited sources and quarantined extraction.
-5. The eval set of fifty prompts, so every change is scored.
-6. Onboarding: installer, extension install prompt, first run.
-7. Voice.
+1. `npm run live` on a machine with normal internet, then fixing whatever it reports stale. Expect at least one recipe to need work, since the fixtures were written from memory.
+2. The extension loaded in the owner's own Chrome, then one mail and one calendar recipe for their provider. This is the step that makes it theirs.
+3. A model connected and scored on the eval set. The rules stop at 75% on unseen prompts.
+4. Comparison tables, recipe learning for unknown sites, and generated tools. All three wait on item 3.
+5. Onboarding and packaging. Worth doing only after 1 to 3 work.
+6. Input on phones. The no-text-box page needs its own answer there.
 
 **What is too much.**
 
-- Four planning documents overlap. Fold `EXPERIENCE.md` craft rules into `DESIGN.md` once the design settles.
-- The sample mailbox is doing the job real accounts should. It stays only until item 2 lands, then moves to tests.
-- The manifest protocol is ahead of need. No real site publishes one. Keep the reader, add nothing to it until a real site is interested.
+- `PLAN.md`, `EXPERIENCE.md`, `PROTOCOL.md` and `MODELS.md` were written before any code and now overlap `DESIGN.md`, `README.md` and this file. `EXPERIENCE.md` still describes the first, paper-and-ink look in places. Fold them down once the owner has reacted to the running product.
+- The site manifest reader has no real site to read. Leave it alone.
+- The sample mailbox should move into tests the day real accounts work.
+- The stack of sheets behind each slab is decoration that also means something. If it ever gets in the way of reading, it goes first.
+
+**One thing I would change in the plan.** The plan puts the model at the centre. After a night of building, the rules, recipes and patterns carry most everyday prompts with no model at all, in a few milliseconds. The model should be treated as the fallback and the teacher (it writes recipes and fills gaps), and the product should be judged by how rarely it is needed.
 
 ## Queue
 
