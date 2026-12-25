@@ -9,7 +9,7 @@ import { parseIntent, patternFor, signature } from "./intent.ts";
 import { readManifest, searchVideos, type Site } from "./manifest.ts";
 import type { ModelProvider } from "./models.ts";
 import type { Accounts } from "./providers/accounts.ts";
-import { forecast, geocode, summary, videos, type Place } from "./resolvers/web.ts";
+import { forecast, geocode, search, summary, videos, type Place } from "./resolvers/web.ts";
 import type { Store } from "./store.ts";
 import { addDays, at, clock, day, freeSlots, iso, parse, readWindow, weekStart } from "./time.ts";
 
@@ -30,6 +30,7 @@ export class Nullui {
   private held = new Map<string, { timer: ReturnType<typeof setTimeout> | null; undo: () => Promise<void>; commit: () => Promise<void> }>();
   private last: { prompt: string; at: number; acted: boolean; missed: boolean } | null = null;
   private seq = 0;
+  private missed = false;
   /** Recent views by id, so the canvas can jump straight back to any of them. */
   private seen = new Map<string, ViewSpec>();
 
@@ -70,7 +71,9 @@ export class Nullui {
       if (!speculative) yield { type: "skeleton", pattern: patternFor(intent) };
       const { body, sources } = await this.build(intent);
       view = gate({ id: this.id(), intent, body, sources, theme: this.d.store.theme(body.pattern), tier }).view;
-      if (intent.verb !== "unknown" && !intent.refersToView) this.cache.set(sig, { view, at: now.getTime() });
+      const missed = body.pattern === "answer" && sources[0]?.label === "Search the web";
+      if (!missed && !intent.refersToView) this.cache.set(sig, { view, at: now.getTime() });
+      this.missed = missed;
     }
     if (speculative) return;
     view = { ...view, tier };
@@ -79,7 +82,7 @@ export class Nullui {
     this.seen.set(view.id, view);
     if (this.seen.size > 60) this.seen.delete(this.seen.keys().next().value!);
     const ms = Math.round(performance.now() - t0);
-    this.last = { prompt: key, at: now.getTime(), acted: false, missed: intent.verb === "unknown" };
+    this.last = { prompt: key, at: now.getTime(), acted: false, missed: tier !== 0 && this.missed };
     this.d.store.record({ kind: "view", signature: sig, pattern: view.body.pattern, tier, ms }, now);
     yield { type: "view", view, ms };
   }
@@ -196,9 +199,17 @@ export class Nullui {
           const monday = weekStart(addDays(now, intent.constraints.week === "next" ? 7 : 0));
           return { body: { pattern: "agenda", weekStart: iso(monday), events: await accounts.events(monday, addDays(monday, 7)) }, sources: [accounts.source] };
         }
+        case "compare": case "find": case "unknown": {
+          // No recipe knows this. Search the web and show what is there, with a cited summary if a model is connected.
+          const found = await search(fetcher, intent.raw.trim());
+          if (!found.data.length) return miss();
+          const items = found.data.slice(0, 6);
+          const text = this.d.model ? await this.d.model.answer(intent.raw.trim(), items.map((r) => `${r.title}. ${r.snippet}`)).catch(() => null) : null;
+          return { body: { pattern: "results", query: intent.raw.trim(), items, ...(text ? { summary: { text, by: this.d.model!.name } } : {}) }, sources: [found.source] };
+        }
       }
     } catch (e) {
-      console.error(`[nullui] ${intent.verb} failed:`, (e as Error).message);
+      if (!/no fixture/.test((e as Error).message)) console.error(`[nullui] ${intent.verb} failed:`, (e as Error).message);
     }
     return miss();
   }

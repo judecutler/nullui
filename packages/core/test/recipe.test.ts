@@ -6,7 +6,7 @@ import { RECIPES } from "../resolvers/web.ts";
 const base = { id: "t", kind: "video", vars: ["query"], request: { url: "https://v.example/s?q={query}" }, response: { type: "json" }, items: { mode: "list", path: "items" },
   fields: { id: "id", title: "t", channel: { path: "c", default: "" }, embedUrl: "https://v.example/e/{id}", url: "https://v.example/w/{id}" }, source: { label: "V" } };
 
-test("the shipped recipes are valid", () => assert.deepEqual(Object.keys(RECIPES).sort(), ["open-meteo-forecast", "open-meteo-geocode", "wikipedia-summary", "youtube-search"]));
+test("the shipped recipes are valid", () => assert.deepEqual(Object.keys(RECIPES).sort(), ["duckduckgo-search", "open-meteo-forecast", "open-meteo-geocode", "wikipedia-summary", "youtube-search"]));
 
 test("a recipe cannot carry code, call plain http, or add unknown keys", () => {
   assert.ok(!Recipe.safeParse({ ...base, request: { url: "http://v.example/s" } }).success);

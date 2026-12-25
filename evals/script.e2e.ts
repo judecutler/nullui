@@ -115,6 +115,14 @@ test("10: darker and bigger persist", async () => {
   await say("make it lighter", "read");
 });
 
+test("8: a comparison shows real web results, each linked to its source", async () => {
+  const v = await say("compare the three best e-ink tablets", "results");
+  assert.equal(await v.locator("li").count(), 4);
+  assert.equal(await v.locator("li a").first().getAttribute("href"), "https://www.example-reviews.test/e-ink-tablets-2026");
+  assert.equal(await v.locator(".summary").count(), 0, "no model is connected, so nothing is summarised or invented");
+  assert.equal(await v.locator("button").count(), 0, "a results view offers no action a hostile page could trigger");
+});
+
 test("12: an honest miss", async () => {
   const v = await say("teach my parrot to file taxes", "answer");
   assert.match(await v.innerText(), /Nothing I can reach answers/);

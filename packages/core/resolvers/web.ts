@@ -1,7 +1,7 @@
 // Public web data, fetched through the declarative recipes in commons/recipes.
 import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import type { Day, Source, Video } from "../../schema/index.ts";
+import type { Day, Result, Source, Video } from "../../schema/index.ts";
 import type { Fetcher } from "../fetch.ts";
 import { Recipe, run, StaleRecipe } from "../recipe.ts";
 
@@ -20,6 +20,8 @@ export async function videos(fetcher: Fetcher, query: string): Promise<Found<Vid
   if (!r.data.length) throw new StaleRecipe("youtube-search: no results parsed");
   return r;
 }
+
+export const search = (fetcher: Fetcher, query: string): Promise<Found<Result[]>> => run(recipe("duckduckgo-search"), "result", { query }, fetcher);
 
 export async function geocode(fetcher: Fetcher, name: string): Promise<Place | null> {
   return (await run(recipe("open-meteo-geocode"), "place", { name }, fetcher)).data[0] ?? null;

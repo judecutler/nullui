@@ -55,4 +55,4 @@ export const signature = (i: Intent) =>
   [i.verb, i.object, ...Object.entries(i.constraints).filter(([k]) => k !== "say").sort().map(([k, v]) => `${k}=${v}`)].join("|");
 
 export const patternFor = (i: Intent): Pattern =>
-  i.verb === "watch" ? "watch" : i.verb === "track" ? "track" : i.verb === "schedule" ? "agenda" : i.verb === "read" ? "read" : i.verb === "message" && i.object ? "compose" : "answer";
+  i.verb === "watch" ? "watch" : i.verb === "track" ? "track" : i.verb === "schedule" ? "agenda" : i.verb === "read" ? "read" : i.verb === "message" && i.object ? "compose" : i.verb === "compare" || i.verb === "find" || i.verb === "unknown" ? "results" : "answer";

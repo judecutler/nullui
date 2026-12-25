@@ -2,7 +2,7 @@
 // rule is repaired, so the user never sees one that failed. Rules come from docs/EXPERIENCE.md.
 import type { ViewSpec } from "../schema/index.ts";
 
-export const LIMITS = { answerLines: 5, options: 4, lineChars: 96, quoteChars: 280, queue: 12, days: 7, extractChars: 900 };
+export const LIMITS = { results: 6, snippetChars: 220, titleChars: 110, summaryChars: 700, answerLines: 5, options: 4, lineChars: 96, quoteChars: 280, queue: 12, days: 7, extractChars: 900 };
 
 export type Verdict = { view: ViewSpec; repairs: string[] };
 
@@ -34,6 +34,21 @@ export function gate(input: ViewSpec): Verdict {
       break;
     case "track":
       if (b.days.length > LIMITS.days) { note("forecast trimmed to a week"); b.days = b.days.slice(0, LIMITS.days); }
+      break;
+    case "results":
+      if (b.items.length > LIMITS.results) { note("results trimmed to six"); b.items = b.items.slice(0, LIMITS.results); }
+      for (const r of b.items) {
+        if (r.title.length > LIMITS.titleChars) { note("title clipped"); r.title = clip(r.title, LIMITS.titleChars); }
+        if (r.snippet.length > LIMITS.snippetChars) { note("snippet clipped"); r.snippet = clip(r.snippet, LIMITS.snippetChars); }
+      }
+      if (b.summary) {
+        // A summary may only point at the results on screen. Links and out-of-range citations are removed.
+        const before = b.summary.text;
+        let t = before.replace(/https?:\/\/\S+/g, "").replace(/\[(\d+)\]/g, (m, n) => (Number(n) >= 1 && Number(n) <= b.items.length ? m : "")).replace(/\s{2,}/g, " ").trim();
+        if (t.length > LIMITS.summaryChars) t = clip(t, LIMITS.summaryChars);
+        if (t !== before) note("summary cleaned");
+        if (!/\[\d+\]/.test(t)) { note("summary without a citation dropped"); b.summary = undefined; } else b.summary.text = t;
+      }
       break;
     case "read":
       if (b.extract.length > LIMITS.extractChars) { note("extract clipped"); b.extract = clip(b.extract, LIMITS.extractChars); }

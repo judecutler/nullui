@@ -39,7 +39,8 @@ npm run e2e:desktop  # the Electron shell, and the browser extension in Chrome
 | Empty page that takes keys with no click, IME-safe | Tested in Chrome and Electron |
 | Tiered resolution: view and cache, then rules and recipes, then a model | Tested |
 | Speculation while typing | Tested |
-| Patterns: answer, decide, watch, track, agenda, compose, read | Tested, and checked by eye from screenshots |
+| Patterns: answer, decide, watch, track, agenda, compose, read, results | Tested, and checked by eye from screenshots |
+| Web search results for anything else, with a cited summary when a model is connected | Tested against a hand-written fixture and a stub model. An injection test passes. **Never run against the live search site or a real model** |
 | Design gate | Tested |
 | Rule parser accuracy (`npm run eval`) | 50 of 50 on the prompts it was tuned on. 15 of 20 on held-out prompts it was never tuned on |
 | Actions with undo, mail held for the undo window | Tested |
@@ -55,7 +56,7 @@ npm run e2e:desktop  # the Electron shell, and the browser extension in Chrome
 
 ## Not built
 
-Mail and calendar through the browser connection. Recipe learning by a model. Research and comparison views. Shopping. Voice. The shared library and site manifest reader. Onboarding and packaging. Milestones 5, 6 (real accounts), 8, 9 and 10 in `PLAN.md`.
+Mail and calendar through the browser connection. Recipe learning by a model. Comparison tables. Shopping. Voice. The shared library and site manifest reader. Onboarding and packaging. Milestones 5, 6 (real accounts), 8, 9 and 10 in `PLAN.md`.
 
 ## Layout
 

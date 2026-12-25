@@ -35,7 +35,8 @@ Unblocked, no owner needed:
 
 - [x] Eval set: 50 dev and 20 held-out prompts, scored by `npm run eval`. Rules alone went from 70% to 100% on dev after tuning, and from 55% to 75% on the held-out prompts, which were never used for tuning. The held-out number is the honest one. The remaining quarter is the model's job.
 - [x] Widen the rule parser where the dev set shows misses. It now emits `compare` and `find`, which get an honest miss until research views exist.
-- [ ] Research pattern (`compare`, `answer with sources`) built against fixture search results, with the quarantine boundary and an injection test.
+- [x] Results view for `compare`, `find` and anything the rules cannot place: real web results, each linked, and a cited summary when a model is connected. A hostile result cannot trigger an action, add a link, or get an uncited sentence shown. Tested with a fixture page that tries. This is not yet a comparison table.
+- [ ] Comparison table: have the model extract the same attributes from each result into a `compare` pattern. Needs a working model to be worth building.
 - [x] Short events in the week grid carry their title beneath the block.
 - [ ] Drag a ghost event to move it. Drag across a day to propose a time.
 - [ ] Phone-width layout.

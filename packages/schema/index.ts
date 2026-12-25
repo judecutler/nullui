@@ -45,6 +45,9 @@ export type Action = z.infer<typeof Action>;
 export const Theme = z.object({ scale: z.number().min(0.8).max(1.6).default(1), tone: z.enum(["paper", "ink"]).default("paper") });
 export type Theme = z.infer<typeof Theme>;
 
+export const Result = z.object({ title: z.string(), snippet: z.string().default(""), url: z.string().regex(/^https?:\/\//), site: z.string().default("") });
+export type Result = z.infer<typeof Result>;
+
 const Line = z.object({ text: z.string(), detail: z.string().optional(), prompt: z.string().optional() });
 
 /** A view is one hand-designed pattern plus the data that fills it. The model picks and fills. It does not lay out. */
@@ -55,6 +58,8 @@ export const Body = z.discriminatedUnion("pattern", [
   z.object({ pattern: z.literal("track"), place: z.string(), days: z.array(Day) }),
   z.object({ pattern: z.literal("agenda"), weekStart: z.string(), events: z.array(CalEvent), pending: Action.optional() }),
   z.object({ pattern: z.literal("compose"), thread: z.array(Message), draft: Draft }),
+  /** Web results for a question. `summary` is present only when a model wrote one from these results, and it cites them by number. */
+  z.object({ pattern: z.literal("results"), query: z.string(), summary: z.object({ text: z.string(), by: z.string() }).optional(), items: z.array(Result) }),
   z.object({ pattern: z.literal("read"), title: z.string(), extract: z.string(), image: z.string().optional() }),
 ]);
 export type Body = z.infer<typeof Body>;

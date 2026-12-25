@@ -1,0 +1,15 @@
+{
+  "id": "duckduckgo-search",
+  "kind": "result",
+  "vars": ["query"],
+  "request": { "url": "https://html.duckduckgo.com/html/?q={query}" },
+  "response": { "type": "html" },
+  "items": { "mode": "select", "selector": ".result" },
+  "fields": {
+    "title": ".result__a",
+    "url": { "path": ".result__a@href", "transform": "unwrapRedirect" },
+    "snippet": { "path": ".result__snippet", "default": "" },
+    "site": { "path": ".result__a@href", "transform": "host" }
+  },
+  "source": { "label": "DuckDuckGo" }
+}

@@ -32,6 +32,31 @@ function Answer({ b, host }: { b: Of<"answer">; host: Host }) {
   );
 }
 
+function Results({ b }: { b: Of<"results"> }) {
+  // Citations in the summary are the only marked-up part. Everything else is shown as plain text.
+  const parts = b.summary ? b.summary.text.split(/(\[\d+\])/) : [];
+  return (
+    <div className="results">
+      {b.summary && (
+        <p className="summary rise">
+          {parts.map((p, i) => { const m = /^\[(\d+)\]$/.exec(p); return m ? <a key={i} className="cite" href={b.items[Number(m[1]) - 1]?.url} target="_blank" rel="noreferrer">{m[1]}</a> : p; })}
+        </p>
+      )}
+      <ol>
+        {b.items.map((r, i) => (
+          <li key={r.url} className="rise" style={{ ["--i" as string]: i + (b.summary ? 3 : 0) }}>
+            <a href={r.url} target="_blank" rel="noreferrer">
+              <span className="n mono">{String(i + 1).padStart(2, "0")}</span>
+              <span className="body"><span className="text">{r.title}</span>{r.snippet && <span className="detail">{r.snippet}</span>}</span>
+              <span className="site mono">{r.site}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
 function Read({ b }: { b: Of<"read"> }) {
   return <article className="read"><h1 className="rise">{b.title}</h1><p className="rise" style={{ ["--i" as string]: 2 }}>{b.extract}</p></article>;
 }
@@ -183,6 +208,7 @@ export function Pattern({ view, host }: { view: ViewSpec; host: Host }) {
   switch (b.pattern) {
     case "answer": return <Answer b={b} host={host} />;
     case "read": return <Read b={b} />;
+    case "results": return <Results b={b} />;
     case "watch": return <Watch b={b} host={host} />;
     case "track": return <Track b={b} />;
     case "agenda": return <Agenda b={b} host={host} />;

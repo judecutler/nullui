@@ -22,4 +22,6 @@ export const FIXTURES: Array<[RegExp, string]> = [
   [/geocoding-api\.open-meteo\.com/, "geocode.json"],
   [/api\.open-meteo\.com/, "forecast.json"],
   [/wikipedia\.org\/api\/rest_v1\/page\/summary/, "wiki-summary.json"],
+  // Only these searches have a fixture. Any other query fails, which is how tests reach the honest miss.
+  [/duckduckgo\.com\/html\/\?q=.*(e-ink|standing%20desk)/, "search-results.html"],
 ];
