@@ -1,0 +1,53 @@
+// Tier 1: turn a prompt into an Intent with rules only. No model, a few microseconds.
+// Anything the rules cannot place comes back as `unknown` and goes to a model if one is connected.
+import type { Intent, Pattern } from "../schema/index.ts";
+import { iso, parseWhen } from "./time.ts";
+
+export type Context = { contacts: string[]; viewing: Pattern | null; now: Date };
+
+const clean = (s: string) => s.toLowerCase().replace(/[?!.]+$/g, "").replace(/\s+/g, " ").trim();
+const mk = (raw: string, verb: Intent["verb"], object = "", constraints: Record<string, string> = {}, refersToView = false): Intent => ({ raw, verb, object, constraints, refersToView });
+
+export function parseIntent(raw: string, ctx: Context): Intent {
+  const t = clean(raw);
+  if (!t) return mk(raw, "unknown");
+
+  if (t === "back") return mk(raw, "navigate", "back", {}, true);
+  const adj = [...t.matchAll(/\b(darker|lighter|bigger|larger|smaller)\b/g)].map((m) => m[1]!);
+  if (adj.length && t.replace(/\b(make|it|and|a|bit|much|the|text|this|darker|lighter|bigger|larger|smaller)\b/g, "").trim() === "")
+    return mk(raw, "adjust", adj.join(" "), {}, true);
+
+  if (ctx.viewing === "watch" && /^(next|skip|another( one)?|previous|prev|last one)$/.test(t))
+    return mk(raw, "watch", "", { step: /prev|last/.test(t) ? "-1" : "1" }, true);
+
+  const reply = /^(?:reply|tell (?:her|him|them)|say)\b\s*(?:that|saying|:)?\s*(.*)$/.exec(t);
+  if (reply && (ctx.viewing === "compose" || ctx.viewing === "decide")) return mk(raw, "message", "", { say: raw.trim().replace(/^(reply|tell (her|him|them)|say)\s*(that|saying|:)?\s*/i, "") }, true);
+
+  const contact = ctx.contacts.find((c) => c.toLowerCase().split(" ").some((w) => new RegExp(`\\b${w}\\b`).test(t)));
+  if (contact) return mk(raw, "message", contact);
+  if (/\b(anything (important|new|urgent)|what did i miss|catch me up|what'?s new)\b/.test(t) || t === "today") return mk(raw, "brief");
+  if (/^(e?mail|inbox|messages?)$/.test(t)) return mk(raw, "message");
+
+  const when = parseWhen(t, ctx.now);
+  if (when && when.rest && !/\b(weather|forecast)\b/.test(t)) return mk(raw, "schedule", when.rest, { start: iso(when.start), create: "1" });
+  if (/\b(what'?s on|calendar|agenda|my (week|schedule|day)|am i free)\b/.test(t)) return mk(raw, "schedule", "", { week: /next week/.test(t) ? "next" : "this" });
+
+  if (/\b(weather|forecast|rain|temperature|umbrella)\b/.test(t)) {
+    const place = /\bin ([a-z .'-]+?)(?: this| next| today| tomorrow|$)/.exec(t)?.[1]?.trim();
+    return mk(raw, "track", "weather", { ...(place ? { place } : {}), ...(/weekend/.test(t) ? { span: "weekend" } : {}) });
+  }
+
+  if (/\b(videos?|watch|clips?|trailer)\b/.test(t)) return mk(raw, "watch", t.replace(/^(watch|show me|play|find)\s+/, "").replace(/^(a|an|some|the)\s+/, ""));
+
+  const what = /^(?:what is|what'?s|what are|who is|who was|tell me about|define|explain)\s+(?:an? |the )?(.+)$/.exec(t);
+  if (what) return mk(raw, "read", what[1]!);
+
+  return mk(raw, "unknown", t);
+}
+
+/** Two prompts with the same signature mean the same thing and can share a cached view. */
+export const signature = (i: Intent) =>
+  [i.verb, i.object, ...Object.entries(i.constraints).filter(([k]) => k !== "say").sort().map(([k, v]) => `${k}=${v}`)].join("|");
+
+export const patternFor = (i: Intent): Pattern =>
+  i.verb === "watch" ? "watch" : i.verb === "track" ? "track" : i.verb === "schedule" ? "agenda" : i.verb === "read" ? "read" : i.verb === "message" && i.object ? "compose" : "answer";
