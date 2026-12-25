@@ -26,6 +26,7 @@ function Canvas() {
   const [marks, setMarks] = useState<Mark[]>([]);
   const voice = useRef<HTMLTextAreaElement>(null);
   const primary = useRef<(() => void) | null>(null);
+  const slab = useRef<HTMLDivElement>(null);
   const run = useRef(0);
 
   const ask = useCallback(async (prompt: string) => {
@@ -104,6 +105,19 @@ function Canvas() {
     else if (idle && receipt?.live && (e.metaKey || e.ctrlKey) && e.key === "z") { e.preventDefault(); void undo(); }
   };
 
+  // The slab leans a few degrees toward the pointer, so the page reads as an object with thickness.
+  const lean = (e: React.PointerEvent<HTMLElement>) => {
+    const el = slab.current;
+    if (!el || e.pointerType === "touch") return;
+    const r = e.currentTarget.getBoundingClientRect();
+    el.style.setProperty("--ry", `${(((e.clientX - r.left) / r.width) * 2 - 1) * 2.2}deg`);
+    el.style.setProperty("--rx", `${-(((e.clientY - r.top) / r.height) * 2 - 1) * 1.6}deg`);
+  };
+  const level = () => { slab.current?.style.setProperty("--rx", "0deg"); slab.current?.style.setProperty("--ry", "0deg"); };
+  // Earlier answers stay behind the current one as stacked sheets, up to four deep.
+  const depth = view ? Math.min(4, Math.max(0, marks.findIndex((m) => m.id === view.id))) : 0;
+  const sheets = Array.from({ length: depth }, (_, k) => `${(k + 1) * 9 + 8}px ${(k + 1) * 9 + 8}px 0 -2px var(--bg), ${(k + 1) * 9 + 8}px ${(k + 1) * 9 + 8}px 0 0 var(--ink)`);
+
   const host: Host = { ask: (p) => void ask(p), act, primary, acted: !!receipt };
   const typing = !!draft && !waiting;
   return (
@@ -113,9 +127,10 @@ function Canvas() {
           {marks.map((m) => <button key={m.id} className={m.id === view?.id ? "on" : ""} data-tier={m.tier} title={m.prompt} aria-label={m.prompt} onClick={() => void show(m.id)} />)}
         </nav>
       )}
-      <main className={`stage ${typing && view ? "hushed" : ""}`}>
+      <main className={`stage ${typing && view ? "hushed" : ""}`} onPointerMove={lean} onPointerLeave={level}>
         {view && (
-          <div className="view" key={view.id} data-pattern={view.body.pattern} data-tier={view.tier} data-ms={ms} style={{ ["--scale" as string]: view.theme.scale }}>
+          <div ref={slab} className="view slab" key={view.id} data-pattern={view.body.pattern} data-tier={view.tier} data-ms={ms}
+            style={{ ["--scale" as string]: view.theme.scale, boxShadow: ["8px 8px 0 0 var(--ink)", ...sheets].join(", ") }}>
             <Pattern view={view} host={host} />
             {receipt && (
               <div className="after">

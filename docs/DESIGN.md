@@ -7,8 +7,17 @@ The look and the interaction model of the canvas. These are commitments, and the
 1. **Direction.** White concrete, black type, one signal. Brutalist blocks with the precision of a developer tool.
 2. **Type.** Archivo at weights 800 and 900 for anything the user types or reads as an answer, set tight and large. Zen Kaku Gothic New for running text and for Japanese at every weight. IBM Plex Mono, small and uppercase, for hours, sources and other machine facts.
 3. **Colour.** True white `#ffffff`, ink `#0a0a0a`, surface `#efefef`, muted `#5a5a5a`, hairline `#dcdcdc`, and one signal, orange `#ff4a14`. The single gradient runs from that orange to amber `#ffb000` and appears only on the thing that is live: the current mark, a chosen time, today, the undo fuse, the wait bar. The dark tone swaps white and ink.
-4. **Depth.** None. No shadows, no rounded corners, no cards. Solid blocks and 2px black rules carry the structure. Hairlines only divide.
+4. **Depth.** Built, never blurred. Things have thickness and cast hard-edged offsets. There are no soft shadows and no rounded corners. One strategy everywhere: the offset.
 5. **Signature.** The block. The caret is a block. The one primary action of a view is a solid black block. Events are blocks, a forecast is blocks, and each answer leaves a block behind in the marks.
+
+## Depth and containers
+
+- **The slab.** Every answer arrives in one container with a 2px edge and a solid offset. It swings in from behind the page and leans a couple of degrees toward the pointer, so it reads as an object.
+- **Sheets.** The answers before the current one stay stacked beneath it as outlined sheets, up to four deep. Depth is history.
+- **Keys.** The primary action and the time choices are raised keys. Pressing one pushes it flat against the slab, and a chosen one stays down.
+- **Prisms.** Forecast bars are solid blocks with a lit top face and a shaded side.
+- **Lift.** A time under the pointer, or chosen, lifts off the week grid.
+- **Width.** Each pattern sets the width of its own slab, and the content fills it. Lists run edge to edge inside. A video fills its slab with no padding.
 
 ## Aliveness
 

@@ -1,5 +1,6 @@
-/* White concrete, black type, one signal colour. Solid blocks and hard rules, no shadows,
-   no rounded corners. The page starts empty and gathers marks and motion as it is used. */
+/* White concrete, black type, one signal colour. Depth is built, not blurred: things have
+   thickness, sit on slabs, cast hard-edged offsets and press down when used. No soft shadows,
+   no rounded corners. The page starts empty and gathers marks, sheets and motion as it is used. */
 :root {
   --bg: #ffffff; --surface: #efefef; --ink: #0a0a0a; --muted: #5a5a5a; --line: #dcdcdc;
   --signal: #ff4a14; --signal-2: #ffb000;
@@ -24,10 +25,18 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .muted { color: var(--muted); }
 
 .canvas { height: 100%; display: grid; grid-template-rows: 1fr auto; overflow: hidden; }
-.stage { min-height: 0; overflow: auto; display: flex; padding: 6.5rem var(--pad) 3rem; transition: opacity 0.2s, filter 0.2s; }
+.stage { min-height: 0; overflow: auto; display: flex; perspective: 1800px; padding: 6.5rem calc(var(--pad) + 3rem) 5rem var(--pad); transition: opacity 0.2s, filter 0.2s; }
 .stage.hushed { opacity: 0.14; filter: grayscale(1); }
 /* Auto margins centre a short view and let a tall one start at the top, where it can be scrolled. */
-.view { margin: auto; width: min(100%, 62rem); font-size: calc(1rem * var(--scale)); }
+.view { margin: auto; width: min(100%, 62rem); max-width: var(--w, 62rem); font-size: calc(1rem * var(--scale)); }
+/* The slab: every answer arrives in a container with an edge and thickness. It swings in from
+   behind, leans toward the pointer, and the answers before it stay stacked underneath. */
+.slab { background: var(--bg); border: var(--rule) solid var(--ink); padding: clamp(1.4rem, 3.2vw, 2.8rem); transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transform-style: preserve-3d;
+  transition: transform 0.25s var(--ease), box-shadow 0.4s var(--ease); animation: arrive 0.55s var(--ease) both; will-change: transform; }
+@keyframes arrive { from { opacity: 0; transform: translateZ(-260px) rotateX(-14deg) translateY(30px); } }
+.slab[data-pattern="watch"] { padding: 0; }
+.slab[data-pattern="watch"] > .watch > :not(.frame) { margin: 0 clamp(1.2rem, 2.4vw, 2rem); }
+.slab[data-pattern="watch"] > .watch { padding-bottom: clamp(1.2rem, 2.4vw, 2rem); }
 
 /* Arrival. Each new view lays itself down piece by piece, in reading order. */
 .rise { animation: rise 0.5s var(--ease) both; animation-delay: calc(var(--i, 0) * 55ms + 40ms); }
@@ -39,7 +48,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 /* The marks: one block per answer this session. Height shows how far Nullui had to go for it
    (cache, rules, model). The current one burns. Press any to return to it. */
 .marks { position: fixed; top: 0; left: 0; right: 0; padding: 2rem var(--pad) 0.9rem; background: var(--bg); display: flex; align-items: flex-end; gap: 3px; height: calc(22px + 2.9rem); z-index: 2; transition: background 0.25s; }
-.marks button { width: 9px; height: 10px; background: var(--ink); transform-origin: bottom; animation: grow 0.35s var(--ease) both; transition: height 0.15s var(--ease), background 0.15s; }
+.marks button { width: 9px; height: 10px; background: var(--ink); box-shadow: 2px 2px 0 var(--line); transform-origin: bottom; animation: grow 0.35s var(--ease) both; transition: height 0.15s var(--ease), background 0.15s; }
 .marks button[data-tier="0"] { height: 6px; }
 .marks button[data-tier="2"] { height: 16px; }
 .marks button:hover { height: 22px; }
@@ -48,9 +57,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 
 /* The voice: what the user types. No box. A block caret is the only thing on an empty page. */
 .voice { pointer-events: none; position: fixed; left: 0; right: 0; bottom: 12vh; width: 100%; padding: 0 var(--pad); resize: none; overflow: hidden; border: 0; outline: 0; background: transparent;
-  color: var(--ink); caret-color: var(--signal); caret-shape: block; font-family: var(--display); font-weight: 900; font-size: clamp(2.2rem, 5.4vw, 4.6rem); line-height: 1.02; letter-spacing: -0.035em; text-align: left; }
+  color: var(--ink); caret-color: var(--signal); caret-shape: block; text-shadow: 1px 1px 0 var(--line), 2px 2px 0 var(--line), 3px 3px 0 var(--line), 4px 4px 0 var(--line), 5px 5px 0 var(--line); font-family: var(--display); font-weight: 900; font-size: clamp(2.2rem, 5.4vw, 4.6rem); line-height: 1.02; letter-spacing: -0.035em; text-align: left; }
 .voice.alone { bottom: auto; top: 50%; transform: translateY(-50%); }
-.voice.waiting { color: var(--muted); }
+.voice.waiting { color: var(--muted); text-shadow: none; }
 .sweep { position: fixed; left: 0; right: 0; bottom: 0; height: 6px; background: var(--heat); background-size: 200% 100%; transform-origin: left; animation: wipe 0.9s var(--ease) both, slide 1.2s linear infinite; z-index: 3; }
 @keyframes slide { to { background-position: -200% 0; } }
 
@@ -61,24 +70,27 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .foot a:hover { background: var(--ink); color: var(--bg); }
 
 /* The primary action of a view is a solid block. One per view. */
-.seal { display: inline-flex; align-items: center; gap: 0.8em; background: var(--ink); color: var(--bg); font-family: var(--display); font-weight: 800; font-size: 1.05em; letter-spacing: 0.02em; text-transform: uppercase; padding: 0.95em 1.5em 0.95em 1.2em; justify-self: start; transition: transform 0.12s var(--ease), background 0.12s; }
+.seal { display: inline-flex; align-items: center; gap: 0.8em; background: var(--ink); color: var(--bg); font-family: var(--display); font-weight: 800; font-size: 1.05em; letter-spacing: 0.02em; text-transform: uppercase; padding: 0.95em 1.5em 0.95em 1.2em; justify-self: start;
+  transform: translate(-5px, -5px); box-shadow: 1px 1px 0 var(--signal), 2px 2px 0 var(--signal), 3px 3px 0 var(--signal), 4px 4px 0 var(--signal), 5px 5px 0 var(--signal-2); transition: transform 0.1s var(--ease), box-shadow 0.1s var(--ease); }
 .seal::before { content: ""; width: 0.7em; height: 0.7em; background: var(--heat); transition: transform 0.2s var(--ease); }
-.seal:hover { transform: translate(3px, -3px); }
+.seal:hover { transform: translate(-7px, -7px); box-shadow: 1px 1px 0 var(--signal), 2px 2px 0 var(--signal), 3px 3px 0 var(--signal), 4px 4px 0 var(--signal), 5px 5px 0 var(--signal), 6px 6px 0 var(--signal), 7px 7px 0 var(--signal-2); }
 .seal:hover::before { transform: rotate(90deg) scale(1.2); }
-.seal:active { transform: translate(0, 0) scale(0.98); }
-.seal[disabled] { background: none; color: var(--muted); outline: var(--rule) solid var(--line); outline-offset: calc(var(--rule) * -1); cursor: default; transform: none; }
+/* Pressing it pushes it flat against the slab. */
+.seal:active { transform: translate(0, 0); box-shadow: 0 0 0 var(--signal); }
+.seal[disabled] { background: var(--bg); color: var(--muted); outline: var(--rule) solid var(--line); outline-offset: calc(var(--rule) * -1); cursor: default; transform: none; box-shadow: none; }
 .seal[disabled]::before { background: var(--line); transform: none; }
 
 .after { margin-top: 2rem; }
 [data-pattern="decide"] .after, [data-pattern="compose"] .after { max-width: 48rem; margin-left: auto; margin-right: auto; }
-.receipt { position: relative; display: inline-flex; align-items: center; gap: 1.6rem; background: var(--ink); color: var(--bg); padding: 0.9em 1.2em 1em; font-family: var(--display); font-weight: 800; font-size: 1.1em; animation: rise 0.35s var(--ease) both; }
+.receipt { position: relative; display: inline-flex; align-items: center; gap: 1.6rem; background: var(--ink); color: var(--bg); padding: 0.9em 1.2em 1em; box-shadow: 6px 6px 0 var(--line); font-family: var(--display); font-weight: 800; font-size: 1.1em; animation: rise 0.35s var(--ease) both; }
 .receipt button { font-family: var(--mono); font-size: 0.72rem; font-weight: 400; letter-spacing: 0.08em; text-transform: uppercase; border-bottom: var(--rule) solid currentColor; }
 .receipt button:hover { color: var(--signal-2); }
 .fuse { position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: var(--heat); transform-origin: left; animation: burn linear forwards; }
 @keyframes burn { to { transform: scaleX(0); } }
 
 /* answer: a stack of statements, ruled like a ledger. A line that leads somewhere inverts under the pointer. */
-.answer { max-width: 52rem; margin: 0 auto; border-top: var(--rule) solid var(--ink); }
+.answer { margin: 0 auto; }
+.answer .line:last-child { border-bottom: 0; }
 .answer .line { display: block; width: 100%; padding: 1.15em 0.9rem 1.25em 0; border-bottom: 1px solid var(--line); transition: background 0.12s, color 0.12s, padding 0.18s var(--ease); }
 .answer .text { display: block; font-family: var(--display); font-weight: 800; font-size: 2em; line-height: 1.08; letter-spacing: -0.025em; }
 .answer .detail { display: block; color: var(--muted); margin-top: 0.45em; max-width: 44rem; }
@@ -92,7 +104,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .results .summary { font-family: var(--display); font-weight: 800; font-size: 1.7em; line-height: 1.18; letter-spacing: -0.02em; margin-bottom: 1.6em; max-width: 46rem; }
 .results .cite { display: inline-block; font-family: var(--mono); font-weight: 400; font-size: 0.42em; letter-spacing: 0; vertical-align: 0.9em; margin: 0 0.25em 0 0.15em; padding: 0.1em 0.45em; background: var(--ink); color: var(--bg); text-decoration: none; }
 .results .cite:hover { background: var(--heat); color: #0a0a0a; }
-.results ol { list-style: none; padding: 0; border-top: var(--rule) solid var(--ink); }
+.results ol { list-style: none; padding: 0; }
+.results li:last-child a { border-bottom: 0; }
+.results .summary { padding-bottom: 1.2em; border-bottom: var(--rule) solid var(--ink); }
 .results li a { display: grid; grid-template-columns: 2.6rem 1fr auto; gap: 0 1rem; align-items: baseline; padding: 1em 0.9rem 1.1em 0; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; transition: background 0.12s, color 0.12s, padding 0.18s var(--ease); }
 .results li a:hover { background: var(--ink); color: var(--bg); padding-left: 0.9rem; }
 .results .n, .results .site { color: var(--muted); }
@@ -110,7 +124,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .watch .frame { aspect-ratio: 16 / 9; width: 100%; background: var(--ink); border: 0; display: block; animation: rise 0.5s var(--ease) both; }
 .watch h1 { font-family: var(--display); font-weight: 800; font-size: 2em; line-height: 1.05; letter-spacing: -0.025em; }
 .watch .next { justify-self: start; font-family: var(--mono); font-size: 0.78rem; letter-spacing: 0.05em; text-transform: uppercase; outline: var(--rule) solid var(--ink); outline-offset: calc(var(--rule) * -1); padding: 0.8em 1.1em; transition: background 0.12s, color 0.12s; }
+.watch .next { box-shadow: 4px 4px 0 var(--ink); }
 .watch .next:hover { background: var(--ink); color: var(--bg); }
+.watch .next:active { transform: translate(4px, 4px); box-shadow: none; }
 
 /* track: each day is a block from its low to its high on one shared scale */
 .track h1 { font-family: var(--display); font-weight: 900; font-size: clamp(2.6rem, 6vw, 4.6em); line-height: 0.95; letter-spacing: -0.04em; text-transform: uppercase; margin-bottom: 1.2em; }
@@ -118,8 +134,12 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .track .day { display: grid; justify-items: start; gap: 0.7em; padding: 0 1rem 1rem; border-left: 1px solid var(--line); }
 .track .day:first-child { border-left: 0; padding-left: 0; }
 .track .col { position: relative; height: 15em; width: 100%; }
-.track .bar { position: absolute; left: 0; width: min(2.6em, 60%); background: var(--ink); transform-origin: bottom; animation: grow 0.7s var(--ease) both; animation-delay: calc(var(--i, 0) * 55ms + 120ms); }
+.track .bar { --d: 12px; position: absolute; left: 0; width: min(2.6em, 55%); background: var(--ink); transform-origin: bottom; animation: grow 0.7s var(--ease) both; animation-delay: calc(var(--i, 0) * 55ms + 120ms); }
+/* Each bar is a prism: a lit top face and a shaded side face give it depth. */
+.track .bar::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: var(--d); background: var(--heat); transform: skewX(-45deg); transform-origin: bottom; }
+.track .bar::after { content: ""; position: absolute; top: 0; bottom: 0; left: 100%; width: var(--d); background: var(--muted); transform: skewY(-45deg); transform-origin: left; }
 .track .hi, .track .lo { position: absolute; left: 0; font-family: var(--display); }
+.track .hi { margin-bottom: 14px; }
 .track .hi { font-weight: 900; font-size: 2.4em; line-height: 0.9; letter-spacing: -0.04em; }
 .track .lo { color: var(--muted); font-weight: 600; }
 .track .rain { width: 100%; height: 6px; background: var(--surface); }
@@ -139,6 +159,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .week .ev { position: absolute; left: 1px; right: 0; background: var(--ink); color: var(--bg); padding: 0.2em 0.5em; overflow: hidden; font-family: var(--display); font-weight: 600; font-size: 0.78em; line-height: 1.3; min-height: 4px; }
 .week .ev.ghost, .week .ev.slot { background: none; color: var(--ink); outline: var(--rule) dashed var(--signal); outline-offset: calc(var(--rule) * -1); cursor: pointer; font-weight: 800; transition: background 0.12s; }
 .week .ev.ghost:hover, .week .ev.slot.on, .week .ev.slot:hover, .week .ev.slot.lit { background: var(--heat); outline-style: solid; color: #0a0a0a; }
+/* The chosen or hovered time lifts off the grid. */
+.week .ev.ghost, .week .ev.slot { transition: background 0.12s, transform 0.12s var(--ease), box-shadow 0.12s var(--ease); }
+.week .ev.ghost:hover, .week .ev.slot.on, .week .ev.slot:hover, .week .ev.slot.lit { transform: translate(-3px, -3px); box-shadow: 3px 3px 0 var(--ink); z-index: 1; }
 /* An event too short to hold its title carries it just beneath, where a later block may cover it. */
 .week .ev.tight { overflow: visible; padding: 0; }
 .week .ev.tight span { position: absolute; top: 100%; left: 0; max-width: 100%; padding: 0.15em 0.4em 0 0; color: var(--ink); background: var(--bg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; z-index: -1; }
@@ -151,9 +174,17 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .quote .who { font-family: var(--display); font-weight: 900; font-size: 2.2em; line-height: 1; letter-spacing: -0.035em; text-transform: uppercase; margin-bottom: 0.35em; }
 .quote p { color: var(--muted); max-width: 40rem; }
 .options { display: flex; flex-wrap: wrap; gap: 6px; }
-.options button { font-family: var(--display); font-weight: 800; font-size: 1.25em; letter-spacing: -0.01em; padding: 0.7em 1em; outline: var(--rule) solid var(--ink); outline-offset: calc(var(--rule) * -1); transition: background 0.12s, color 0.12s; }
+.options { gap: 10px; }
+.options button { font-family: var(--display); font-weight: 800; font-size: 1.25em; letter-spacing: -0.01em; padding: 0.7em 1em; background: var(--bg); outline: var(--rule) solid var(--ink); outline-offset: calc(var(--rule) * -1); box-shadow: 4px 4px 0 var(--ink); transition: background 0.12s, color 0.12s, transform 0.1s var(--ease), box-shadow 0.1s var(--ease); }
+.options button:active, .options button.on { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--ink); }
 .options button:hover, .options button.lit { background: var(--ink); color: var(--bg); }
 .options button.on { background: var(--heat); color: #0a0a0a; outline-color: transparent; }
 .draft { font-size: 1.25em; line-height: 1.6; white-space: pre-wrap; outline: 0; min-height: 1.6em; max-width: 40rem; animation: rise 0.3s var(--ease) both; }
 .draft:empty::before { content: ""; display: block; width: 0.55em; height: 1.2em; background: var(--line); }
 .draft .blank { display: inline-block; width: 7em; height: 0.95em; background: var(--surface); vertical-align: -0.1em; }
+
+/* Each pattern sets how wide its slab is. The content fills the slab. */
+[data-pattern="answer"] { --w: 50rem; } [data-pattern="results"] { --w: 58rem; } [data-pattern="read"] { --w: 48rem; }
+[data-pattern="decide"], [data-pattern="compose"] { --w: 50rem; } [data-pattern="track"] { --w: 54rem; }
+.slab .answer, .slab .results, .slab .read, .slab .decide, .slab .compose { max-width: none; margin: 0; }
+.slab .after { max-width: none; margin-left: 0; margin-right: 0; }
