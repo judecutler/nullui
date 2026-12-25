@@ -36,6 +36,10 @@ One constraint to check before starting: major providers' terms restrict using t
 
 Works on day one and is how the prototype runs. Its limits are the reason for Option B: every prompt costs the user plan usage, latency has a floor of about a second, and Nullui depends on terms that can change.
 
+## Open-weight models now
+
+The prototype has an adapter for any server that speaks the OpenAI chat API, which covers Ollama, llama.cpp, LM Studio and vLLM. That makes Qwen, Llama, DeepSeek and Kimi models usable today as the intent parser, with no fine-tuning, by setting two environment variables. Which model is best for this job is a measurement, not a choice: run the eval prompts through each candidate and compare accuracy and latency. That run has not happened yet, because the build workspace could not download model weights.
+
 ## Recommendation
 
 1. **Prototype.** Plug-in models for everything. Log every model call as a training-ready record from day one: input, output, whether the user accepted or corrected it.

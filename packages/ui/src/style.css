@@ -1,0 +1,112 @@
+/* Sumi ink on washi paper. One accent, the vermilion of a seal. No shadows, no cards:
+   space and alignment do the grouping, and hairlines appear only where a measure is needed. */
+:root {
+  --bg: #f3efe6; --surface: #e9e3d6; --ink: #1b1a17; --muted: #6f695e; --line: #d6cebd; --seal: #b8381a;
+  --display: "Shippori Mincho", "Hiragino Mincho ProN", serif;
+  --body: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  --scale: 1;
+  --s1: 0.75rem; --s2: 1rem; --s3: 1.333rem; --s4: 1.777rem; --s5: 2.369rem; --s6: 3.157rem;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+[data-tone="ink"] { --bg: #161513; --surface: #24221e; --ink: #ece6d8; --muted: #9a9385; --line: #37332d; --seal: #e0532f; }
+
+* { box-sizing: border-box; margin: 0; }
+html, body, #root { height: 100%; }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.6; transition: background 0.5s var(--ease), color 0.5s var(--ease); -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; }
+:focus-visible { outline: 1px solid var(--seal); outline-offset: 6px; }
+.mono { font-family: var(--mono); font-size: var(--s1); letter-spacing: 0.02em; }
+.muted { color: var(--muted); }
+
+.canvas { height: 100%; display: grid; grid-template-rows: 1fr auto; overflow: hidden; }
+.stage { min-height: 0; overflow: auto; display: grid; place-items: center; padding: 9vh 8vw 4vh; transition: opacity 0.35s var(--ease); }
+.stage.hushed { opacity: 0.22; }
+.view { width: min(100%, 60rem); font-size: calc(1rem * var(--scale)); animation: settle 0.45s var(--ease); }
+@keyframes settle { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* The voice: what the user types. It has no box. On an empty page it sits at the centre. */
+/* Focus is kept in code, so the voice never needs the pointer and must not cover what is under it. */
+.voice { pointer-events: none; position: fixed; left: 0; right: 0; bottom: 13vh; width: 100%; padding: 0 8vw; resize: none; overflow: hidden; border: 0; outline: 0; background: transparent;
+  color: var(--ink); caret-color: var(--seal); font-family: var(--display); font-size: clamp(1.6rem, 3.2vw, 2.6rem); line-height: 1.35; text-align: center; }
+.voice.alone { bottom: auto; top: 50%; transform: translateY(-50%); }
+.voice.waiting { color: var(--muted); }
+.foot { display: flex; gap: 1.5rem; justify-content: space-between; padding: 0 8vw 3.2vh; min-height: 2rem; color: var(--muted); }
+.foot a { color: inherit; text-decoration: none; border-bottom: 1px solid var(--line); }
+.foot a:hover { color: var(--ink); border-color: var(--ink); }
+
+/* The seal marks the one primary action of a view. */
+.seal { display: inline-flex; align-items: center; gap: 0.7em; font-family: var(--display); font-size: 1.333em; }
+.seal::before { content: ""; width: 0.62em; height: 0.62em; background: var(--seal); transition: transform 0.2s var(--ease); }
+.seal:hover::before { transform: scale(1.35); }
+.seal:active::before { transform: scale(0.8); }
+.seal[disabled] { color: var(--muted); cursor: default; }
+.seal[disabled]::before { background: none; outline: 1px solid var(--line); transform: none; }
+
+.after { margin-top: 2.2em; }
+[data-pattern="decide"] .after, [data-pattern="compose"] .after { max-width: 46rem; margin-left: auto; margin-right: auto; }
+.receipt { display: flex; align-items: baseline; gap: 1.2rem; font-family: var(--display); font-size: 1.333em; }
+.receipt button { color: var(--muted); border-bottom: 1px solid var(--line); font-size: 0.75em; font-family: var(--body); }
+.receipt button:hover { color: var(--ink); border-color: var(--ink); }
+.fuse { height: 1px; background: var(--seal); transform-origin: left; animation: burn linear forwards; margin-top: 0.6rem; }
+@keyframes burn { to { transform: scaleX(0); } }
+
+/* answer */
+.answer { display: grid; gap: 2.2em; max-width: 44rem; margin: 0 auto; }
+.answer .line { display: block; width: 100%; }
+.answer .text { font-family: var(--display); font-size: 1.777em; line-height: 1.3; display: block; }
+.answer .detail { display: block; color: var(--muted); margin-top: 0.3em; }
+.answer button.line { transition: transform 0.25s var(--ease); }
+.answer button.line:hover { transform: translateX(0.6rem); }
+.answer button.line:hover .text { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25em; }
+
+/* read */
+.read { display: grid; gap: 1.6em; max-width: 40rem; margin: 0 auto; }
+.read h1 { font-family: var(--display); font-weight: 600; font-size: 3.157em; line-height: 1.1; }
+.read p { font-size: 1.1em; line-height: 1.85; }
+
+/* watch */
+.watch { display: grid; gap: 1.4em; }
+.watch .frame { aspect-ratio: 16 / 9; width: 100%; background: var(--surface); border: 0; display: block; }
+.watch h1 { font-family: var(--display); font-weight: 400; font-size: 1.777em; line-height: 1.25; }
+.watch .next { color: var(--muted); }
+.watch .next:hover { color: var(--ink); }
+
+/* track: each day is a bar from its low to its high on one shared scale */
+.track h1 { font-family: var(--display); font-weight: 400; font-size: 1.777em; margin-bottom: 2.4em; }
+.track .days { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 1rem; }
+.track .day { display: grid; justify-items: center; gap: 0.7em; }
+.track .col { position: relative; height: 15em; width: 100%; }
+.track .bar { position: absolute; left: 50%; width: 3px; margin-left: -1.5px; background: var(--ink); }
+.track .hi, .track .lo { position: absolute; left: 50%; transform: translateX(-50%); font-family: var(--display); }
+.track .hi { font-size: 1.777em; line-height: 1; }
+.track .lo { color: var(--muted); }
+.track .rain { width: 2.6em; height: 3px; background: var(--line); }
+.track .rain i { display: block; height: 100%; background: var(--seal); }
+
+/* week grid, shared by agenda and decide */
+.week { display: grid; grid-template-columns: 2.6em repeat(var(--cols), 1fr); column-gap: 0.75rem; }
+.week .head { padding-bottom: 0.9em; display: flex; align-items: baseline; gap: 0.45em; }
+.week .head b { font-family: var(--display); font-weight: 400; font-size: 1.333em; }
+.week .head.today b::after { content: ""; display: inline-block; width: 0.3em; height: 0.3em; background: var(--seal); margin-left: 0.4em; vertical-align: middle; }
+.week .hours, .week .daycol { position: relative; height: var(--h); }
+.week .daycol { border-top: 1px solid var(--line); }
+.week .hours span { position: absolute; right: 0.6rem; transform: translateY(-50%); color: var(--muted); }
+.week .ev { position: absolute; left: 0; right: 0; background: var(--surface); padding: 0.15em 0.5em; overflow: hidden; font-size: 0.8em; line-height: 1.35; min-height: 3px; }
+.week .ev.ghost, .week .ev.slot { background: none; outline: 1px dashed var(--seal); outline-offset: -1px; color: var(--seal); cursor: pointer; }
+.week .ev.slot.on, .week .ev.slot:hover, .week .ev.slot.lit { background: var(--seal); outline-style: solid; }
+.agenda { display: grid; gap: 2.2em; }
+
+/* decide and compose */
+.decide, .compose { display: grid; gap: 2.2em; max-width: 46rem; margin: 0 auto; }
+.quote .who { font-family: var(--display); font-size: 1.333em; }
+.quote p { color: var(--muted); max-width: 38rem; }
+.options { display: flex; flex-wrap: wrap; gap: 0.4em 2.2em; }
+.options button { font-family: var(--display); font-size: 1.777em; line-height: 1.3; border-bottom: 1px solid transparent; }
+.options button:hover, .options button.lit { border-color: var(--ink); }
+.options button.on { color: var(--seal); border-color: var(--seal); }
+.draft { font-family: var(--display); font-size: 1.333em; line-height: 1.7; white-space: pre-wrap; outline: 0; min-height: 1.7em; border-left: 0; max-width: 38rem; }
+.draft:empty::before { content: ""; display: block; width: 9em; border-bottom: 1px solid var(--line); height: 1.2em; }
+.draft .blank { display: inline-block; width: 7em; border-bottom: 1px solid var(--ink); }
+.to { color: var(--muted); }

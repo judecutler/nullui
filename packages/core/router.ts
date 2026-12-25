@@ -16,7 +16,8 @@ export type Deps = { accounts: Accounts; fetcher: Fetcher; store: Store; model: 
 
 const CACHE_MS = 60_000;
 const REPHRASE_MS = 15_000;
-const sentence = (s: string) => { const t = s.trim().replace(/\bi\b/g, "I").replace(/\bi'/g, "I'"); return t ? t[0]!.toUpperCase() + t.slice(1) + (/[.!?]$/.test(t) ? "" : ".") : ""; };
+const PROPER = /\b(mon|tues|wednes|thurs|fri|satur|sun)day\b|\b(january|february|march|april|june|july|august|september|october|november|december)\b/g;
+const sentence = (s: string) => { const t = s.trim().replace(/\bi\b/g, "I").replace(/\bi'/g, "I'").replace(PROPER, (w) => w[0]!.toUpperCase() + w.slice(1)); return t ? t[0]!.toUpperCase() + t.slice(1) + (/[.!?]$/.test(t) ? "" : ".") : ""; };
 const first = (s: string) => s.split(/(?<=[.?!])\s/)[0] ?? s;
 const automated = (m: Message) => /noreply|no-reply|newsletter|notifications?@/.test(m.fromAddress);
 

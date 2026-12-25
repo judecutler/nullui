@@ -94,7 +94,7 @@ test("reply drafts on the open thread, and nothing is sent until the user acts",
   const { view } = await ask("reply that i'll be there sunday");
   assert.ok(view.body.pattern === "compose");
   if (view.body.pattern !== "compose") return;
-  assert.equal(view.body.draft.body, "I'll be there sunday.");
+  assert.equal(view.body.draft.body, "I'll be there Sunday.");
   assert.equal(view.body.draft.toAddress, "mom@family.example");
   assert.equal(accounts.sent.length, 0);
   await n.act([{ kind: "mail.send", label: "Send", draft: view.body.draft }]);

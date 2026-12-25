@@ -1,0 +1,64 @@
+# nullui
+
+One empty page. Type what you want and the page becomes the answer, built from real content.
+
+Read `PLAN.md` for the whole plan, and `docs/` for the experience, design, protocol and model strategy.
+
+## Run it
+
+```
+npm install
+NULLUI_FIXTURES=1 npm start     # sample web data, works offline
+npm start                       # live web data
+npm run desktop                 # the same thing in a desktop window
+```
+
+Then open http://127.0.0.1:4747 and type. Try `cat video`, `next`, `weather this weekend`, `anything important today?`, `dana`, `anything from mom?`, `reply that I'll be there sunday`, `what's on this week`, `dentist tuesday 3pm`, `what is wabi-sabi`, `make it darker and bigger`, `back`.
+
+To connect a model for prompts the rules cannot place:
+
+```
+NULLUI_MODEL=claude-code npm start                                         # your own Claude Code
+NULLUI_MODEL_URL=http://localhost:11434/v1 NULLUI_MODEL=<name> npm start   # any open-weight model behind an OpenAI-style API
+```
+
+## Test it
+
+```
+npm test             # types, plus core unit tests
+npm run e2e          # the demo script in a real browser, against fixtures
+npm run e2e:desktop  # the Electron shell
+```
+
+## What works, and how far it was checked
+
+| Piece | State |
+|-------|-------|
+| Empty page that takes keys with no click, IME-safe | Tested in Chrome and Electron |
+| Tiered resolution: view and cache, then rules and recipes, then a model | Tested |
+| Speculation while typing | Tested |
+| Patterns: answer, decide, watch, track, agenda, compose, read | Tested, and checked by eye from screenshots |
+| Design gate | Tested |
+| Actions with undo, mail held for the undo window | Tested |
+| Learning a rephrase after a miss | Tested |
+| Restyle by prompt, kept across views | Tested |
+| Video, weather and reference recipes | Tested against hand-written fixtures only. **Never run against the live sites** |
+| Mail and calendar | **Sample data only.** Every such view says so in its footer |
+| Open-weight model adapter | Tested against a stub. No real model run |
+| Claude Code adapter | One live attempt in the build workspace returned nothing. Unverified |
+
+## Not built
+
+The browser connection that reaches real accounts. Recipe learning by a model. Research and comparison views. Shopping. Voice. The shared library and site manifest reader. Onboarding and packaging. Milestones 5, 6 (real accounts), 8, 9 and 10 in `PLAN.md`.
+
+## Layout
+
+```
+packages/schema   the shapes: Intent, ViewSpec, Action
+packages/core     parser, router, recipes, design gate, store, model adapters
+packages/ui       the canvas and the hand-designed patterns
+apps/server       local server that streams views
+apps/desktop      Electron shell
+fixtures          hand-written site responses for tests
+evals             the demo script as browser tests
+```

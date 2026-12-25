@@ -4,7 +4,7 @@ Nullui is a browser shell with no visible browser. The user types or speaks, and
 
 This plan covers the prototype: one user, one desktop machine, real accounts.
 
-Companion documents: `docs/EXPERIENCE.md` (the user's journey, the intent-first stance, craft rules), `docs/PROTOCOL.md` (the site protocol and the shared Commons), `docs/MODELS.md` (owned models against plug-in models).
+Build status is in `README.md`. Companion documents: `docs/DESIGN.md` (the look and the interaction model), `docs/EXPERIENCE.md` (the user's journey, the intent-first stance, craft rules), `docs/PROTOCOL.md` (the site protocol and the shared Commons), `docs/MODELS.md` (owned models against plug-in models).
 
 ## 1. What "working prototype" means
 
@@ -34,7 +34,7 @@ Time targets are goals to measure against, not measurements.
 2. **The model is the slow path.** Every request first tries routes that need no model call.
 3. **Pay for each site once.** Anything the model works out about a site is saved as a recipe and reused.
 4. **The same intent gives the same view.** Generated views are cached, and user edits stick.
-5. **Side effects need a confirm.** Send, delete, create, buy and post all stop at a preview the user approves.
+5. **Side effects need a gesture, and get an undo.** Nothing is sent, created or bought unless the user presses it on the artifact itself. Reversible actions then run at once with Undo, and mail is held for the undo window. Irreversible ones, such as a purchase, hand over to the real page.
 6. **Web content is data, never instructions.** Text from a page cannot steer the model that holds the user's accounts.
 7. **Every view links to its source.**
 8. **The model selects, it does not design.** Views are hand-designed patterns filled by the model and checked by a design gate in code.

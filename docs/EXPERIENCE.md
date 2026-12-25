@@ -4,7 +4,7 @@ This document describes what a user lives through, and the rules that keep gener
 
 ## The stance: answer the intent, not the app
 
-An app is a means. Bob never wants a calendar. He wants to know when he can take a call.
+An app is a means. When Bob gets an email asking for a call and goes looking for his calendar, the calendar is not what he wants. He wants to know when he can take the call. A week grid is often the clearest way to show that, and Nullui draws one whenever it is. It draws it because it answers the question, never because that is what the original site looks like.
 
 Every request is resolved by walking up this ladder and stopping at the first rung that satisfies the intent.
 
@@ -25,13 +25,13 @@ The model must justify each rung it climbs. Nullui never renders rung 3 because 
 
 That is the whole setup. Nullui now works through the browser Bob already uses, so every site he is signed in to there is already signed in for Nullui. Nothing was copied and no password was typed.
 
-**1:30. The canvas.** The window clears to an empty screen and a caret. Faint, and only this first time: "Type anything."
+**1:30. The canvas.** The window clears to an empty page and a blinking caret. There is no text box and no hint. Any key he presses lands on the page.
 
 **1:35. `cat video`.** A video is playing before he finishes reading the title.
 
 **2:00. `anything important today?`** Three lines. An email from Dana asking for a call next week. A package arriving. A meeting moved to 3. No inbox is drawn.
 
-**2:20. He clicks the Dana line.** Nullui shows her two sentences, then: "You're both free Tue 2:00, Wed 10:30, Thu 4:00." Three chips, a draft reply underneath, and Send. He taps Wed, reads the draft, sends. A calendar hold appears as a single confirmation line. He never saw a calendar.
+**2:20. He clicks the Dana line.** Nullui shows her two sentences, a small strip of next week with his meetings as blocks and three open times outlined in it, the same three times as words, and a draft reply. He picks Tuesday. The draft fills in, and he sends. One line confirms the mail and the calendar hold, with Undo beside it. He saw his week because it explained the three options, and nothing more of it than that.
 
 **3:00. `find me a standing desk under 400`.** A comparison of four desks with the two attributes he has cared about in past purchases first. Sources are linked on each.
 
