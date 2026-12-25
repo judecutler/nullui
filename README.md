@@ -15,6 +15,8 @@ npm run desktop                 # the same thing in a desktop window
 
 Then open http://127.0.0.1:4747 and type. Try `cat video`, `next`, `weather this weekend`, `anything important today?`, `dana`, `anything from mom?`, `reply that I'll be there sunday`, `what's on this week`, `dentist tuesday 3pm`, `what is wabi-sabi`, `make it darker and bigger`, `back`.
 
+To prefer sites that publish a manifest: `NULLUI_SITES=https://a.example,https://b.example npm start`.
+
 To connect a model for prompts the rules cannot place:
 
 ```
@@ -27,7 +29,7 @@ NULLUI_MODEL_URL=http://localhost:11434/v1 NULLUI_MODEL=<name> npm start   # any
 ```
 npm test             # types, plus core unit tests
 npm run e2e          # the demo script in a real browser, against fixtures
-npm run e2e:desktop  # the Electron shell
+npm run e2e:desktop  # the Electron shell, and the browser extension in Chrome
 ```
 
 ## What works, and how far it was checked
@@ -42,14 +44,17 @@ npm run e2e:desktop  # the Electron shell
 | Actions with undo, mail held for the undo window | Tested |
 | Learning a rephrase after a miss | Tested |
 | Restyle by prompt, kept across views | Tested |
+| Recipes as data (`commons/recipes`), with a validator that rejects code, plain http and unknown keys | Tested |
 | Video, weather and reference recipes | Tested against hand-written fixtures only. **Never run against the live sites** |
+| Site manifest reader (`/.well-known/nullui.json`), asked before any recipe | Tested over real http against a local fixture site, including a hostile manifest |
+| Browser connection: extension in `apps/extension`, paired automatically, fetches pages inside the user's signed-in session | Tested in real Chrome against the fixture site's login-protected page. **Never run against a real account or a real site**, and not yet used for mail or calendar |
 | Mail and calendar | **Sample data only.** Every such view says so in its footer |
 | Open-weight model adapter | Tested against a stub. No real model run |
 | Claude Code adapter | One live attempt in the build workspace returned nothing. Unverified |
 
 ## Not built
 
-The browser connection that reaches real accounts. Recipe learning by a model. Research and comparison views. Shopping. Voice. The shared library and site manifest reader. Onboarding and packaging. Milestones 5, 6 (real accounts), 8, 9 and 10 in `PLAN.md`.
+Mail and calendar through the browser connection. Recipe learning by a model. Research and comparison views. Shopping. Voice. The shared library and site manifest reader. Onboarding and packaging. Milestones 5, 6 (real accounts), 8, 9 and 10 in `PLAN.md`.
 
 ## Layout
 
@@ -59,6 +64,8 @@ packages/core     parser, router, recipes, design gate, store, model adapters
 packages/ui       the canvas and the hand-designed patterns
 apps/server       local server that streams views
 apps/desktop      Electron shell
+apps/extension    browser connection: load it unpacked in Chrome, then open the canvas there to pair
+commons/recipes   site recipes as data
 fixtures          hand-written site responses for tests
 evals             the demo script as browser tests
 ```

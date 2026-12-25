@@ -6,6 +6,7 @@ import { homedir } from "node:os";
 import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
+import { Bridge } from "../../packages/core/bridge.ts";
 import { FIXTURES, fixtureFetcher, liveFetcher } from "../../packages/core/fetch.ts";
 import { modelFromEnv } from "../../packages/core/models.ts";
 import { SampleAccounts } from "../../packages/core/providers/accounts.ts";
@@ -16,7 +17,7 @@ import { Action } from "../../packages/schema/index.ts";
 const root = fileURLToPath(new URL("../..", import.meta.url));
 const TYPES: Record<string, string> = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".woff2": "font/woff2", ".woff": "font/woff", ".svg": "image/svg+xml" };
 
-export type Options = { port: number; fixtures: boolean; now?: Date; undoMs: number; statePath: string | null };
+export type Options = { port: number; fixtures: boolean; now?: Date; undoMs: number; statePath: string | null; sites?: string[]; bridgeWaitMs?: number };
 
 export function optionsFromEnv(env = process.env): Options {
   return {
@@ -24,19 +25,24 @@ export function optionsFromEnv(env = process.env): Options {
     fixtures: env.NULLUI_FIXTURES === "1",
     now: env.NULLUI_NOW ? new Date(env.NULLUI_NOW) : undefined,
     undoMs: Number(env.NULLUI_UNDO_MS ?? 8000),
+    sites: env.NULLUI_SITES?.split(",").map((s) => s.trim()).filter(Boolean),
     statePath: env.NULLUI_STATE === "none" ? null : (env.NULLUI_STATE ?? join(homedir(), ".nullui", "state.json")),
   };
 }
 
 const read = async (req: IncomingMessage) => { let s = ""; for await (const c of req) s += c; return s ? JSON.parse(s) : {}; };
 
-export function start(o: Options): Promise<Server> {
+export function start(o: Options): Promise<Server & { bridge: Bridge }> {
+  const bridge = new Bridge();
+  const base = o.fixtures ? fixtureFetcher(join(root, "fixtures"), FIXTURES) : liveFetcher;
   // A fixed clock is for tests: it starts at the given time and then runs normally.
   const boot = Date.now();
   const now = () => (o.now ? new Date(o.now.getTime() + Date.now() - boot) : new Date());
   const nullui = new Nullui({
     accounts: new SampleAccounts(now()),
-    fetcher: o.fixtures ? fixtureFetcher(join(root, "fixtures"), FIXTURES) : liveFetcher,
+    // When the user's browser is connected, pages are fetched there, inside their own sessions.
+    fetcher: (url) => (bridge.connected && !o.fixtures ? bridge.fetch(url) : base(url)),
+    sites: o.sites,
     store: new Store(o.statePath),
     model: modelFromEnv(),
     now,
@@ -48,9 +54,22 @@ export function start(o: Options): Promise<Server> {
   const server = createServer(async (req, res) => {
     try {
       const url = new URL(req.url ?? "/", "http://x");
+      // Only answer to our own loopback name, so a page elsewhere cannot reach us by rebinding DNS.
+      if (!/^(127\.0\.0\.1|localhost):\d+$/.test(req.headers.host ?? "")) { res.writeHead(403).end(); return; }
+      const origin = req.headers.origin;
+      const foreign = !!origin && new URL(origin).host !== req.headers.host;
+      if (url.pathname.startsWith("/api/bridge/")) {
+        const json = (o: unknown) => res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" }).end(JSON.stringify(o));
+        // Pairing: only a page we served can read the token. The extension's content script runs in that page.
+        if (url.pathname === "/api/bridge/pair" && req.method === "GET" && !foreign && req.headers["sec-fetch-site"] === "same-origin") return void json({ token: bridge.token });
+        if (req.method !== "POST" || req.headers["x-nullui-bridge"] !== bridge.token) { res.writeHead(403).end(); return; }
+        const body = await read(req);
+        if (url.pathname === "/api/bridge/next") return void json({ job: await bridge.next(o.bridgeWaitMs) });
+        if (url.pathname === "/api/bridge/result") return void json({ taken: bridge.result(String(body.id), { ok: !!body.ok, status: Number(body.status) || 0, body: String(body.body ?? "") }) });
+        res.writeHead(404).end(); return;
+      }
       if (req.method === "POST") {
-        const origin = req.headers.origin;
-        if (origin && new URL(origin).host !== req.headers.host) { res.writeHead(403).end(); return; }
+        if (foreign) { res.writeHead(403).end(); return; }
         const body = await read(req);
         if (url.pathname === "/api/resolve") {
           res.writeHead(200, { "content-type": "application/x-ndjson", "cache-control": "no-store" });
@@ -73,7 +92,7 @@ export function start(o: Options): Promise<Server> {
       res.end();
     }
   });
-  return new Promise((ok) => server.listen(o.port, "127.0.0.1", () => ok(server)));
+  return new Promise((ok) => server.listen(o.port, "127.0.0.1", () => ok(Object.assign(server, { bridge }))));
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

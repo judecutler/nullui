@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "Nullui connection",
+  "version": "0.0.1",
+  "description": "Lets Nullui on this computer read pages through this browser, using the accounts you are already signed in to. It reads only what Nullui asks for and never sees your passwords.",
+  "permissions": ["storage", "alarms"],
+  "host_permissions": ["http://127.0.0.1/*", "http://localhost/*", "https://*/*"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [{ "matches": ["http://127.0.0.1/*", "http://localhost/*"], "js": ["pair.js"], "run_at": "document_idle" }]
+}
