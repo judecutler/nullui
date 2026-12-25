@@ -60,7 +60,7 @@ test("1-2: cat video plays, next advances", async () => {
 test("3: weather this weekend", async () => {
   const v = await say("weather this weekend", "track");
   assert.equal(await v.locator(".day").count(), 2);
-  assert.match(await v.innerText(), /Tokyo/);
+  assert.match(await v.innerText(), /tokyo/i);
 });
 
 test("the brief, then the decision, then send with undo", async () => {
@@ -74,10 +74,12 @@ test("the brief, then the decision, then send with undo", async () => {
   assert.ok(await send.isDisabled(), "cannot send before choosing a time");
   await page.getByRole("button", { name: "Tue 5 · 14:00" }).click();
   assert.match(await page.locator(".draft").innerText(), /Tuesday at 14:00 works for me/);
+  await page.waitForTimeout(600);
   await page.screenshot({ path: `${shots}decide-chosen.png` });
   await send.click();
   await page.waitForSelector(".receipt");
   assert.match(await page.locator(".receipt").innerText(), /Sent to Dana Okafor\. Call held Tuesday at 14:00\./);
+  await page.waitForTimeout(500);
   await page.screenshot({ path: `${shots}decide-sent.png` });
   await page.getByRole("button", { name: "Undo" }).click();
   await page.waitForSelector(".receipt", { state: "detached" });

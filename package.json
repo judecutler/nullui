@@ -16,6 +16,7 @@
     "zod": "^3.23.8"
   },
   "devDependencies": {
+    "@fontsource/archivo": "^6.0.0",
     "@fontsource/ibm-plex-mono": "^5.0.0",
     "@fontsource/shippori-mincho": "^5.0.0",
     "@fontsource/zen-kaku-gothic-new": "^5.0.0",

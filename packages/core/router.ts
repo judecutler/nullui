@@ -30,6 +30,8 @@ export class Nullui {
   private held = new Map<string, { timer: ReturnType<typeof setTimeout> | null; undo: () => Promise<void>; commit: () => Promise<void> }>();
   private last: { prompt: string; at: number; acted: boolean; missed: boolean } | null = null;
   private seq = 0;
+  /** Recent views by id, so the canvas can jump straight back to any of them. */
+  private seen = new Map<string, ViewSpec>();
 
   constructor(private d: Deps) {}
 
@@ -74,6 +76,8 @@ export class Nullui {
     view = { ...view, tier };
     if (this.current && this.current.id !== view.id && intent.verb !== "navigate") this.history.push(this.current);
     this.current = view;
+    this.seen.set(view.id, view);
+    if (this.seen.size > 60) this.seen.delete(this.seen.keys().next().value!);
     const ms = Math.round(performance.now() - t0);
     this.last = { prompt: key, at: now.getTime(), acted: false, missed: intent.verb === "unknown" };
     this.d.store.record({ kind: "view", signature: sig, pattern: view.body.pattern, tier, ms }, now);
@@ -83,6 +87,15 @@ export class Nullui {
   private manifests: Promise<Site[]> | null = null;
   private sites() {
     return (this.manifests ??= Promise.all((this.d.sites ?? []).map((o) => readManifest(this.d.fetcher, o))).then((all) => all.filter((s): s is Site => s !== null)));
+  }
+
+  /** Return to an earlier view of this session. */
+  show(id: string): ViewSpec | null {
+    const v = this.seen.get(id);
+    if (!v) return null;
+    if (this.current && this.current.id !== id) this.history.push(this.current);
+    this.current = { ...v, theme: this.d.store.theme(v.body.pattern) };
+    return this.current;
   }
 
   private id() { return `v${++this.seq}`; }

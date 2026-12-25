@@ -78,6 +78,7 @@ export function start(o: Options): Promise<Server & { bridge: Bridge }> {
         }
         if (url.pathname === "/api/speculate") { for await (const _ of nullui.resolve(String(body.prompt ?? ""), true)); res.writeHead(204).end(); return; }
         if (url.pathname === "/api/act") { res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify(await nullui.act(z.array(Action).min(1).parse(body.actions)))); return; }
+        if (url.pathname === "/api/show") { res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ view: nullui.show(String(body.id)) })); return; }
         if (url.pathname === "/api/undo") { res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ undone: await nullui.undo(String(body.token)) })); return; }
         res.writeHead(404).end(); return;
       }

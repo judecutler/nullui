@@ -25,14 +25,15 @@ function Answer({ b, host }: { b: Of<"answer">; host: Host }) {
     <div className="answer">
       {b.lines.map((l, i) => {
         const inner = <><span className="text">{l.text}</span>{l.detail && <span className="detail">{l.detail}</span>}</>;
-        return l.prompt ? <button key={i} className="line" onClick={() => host.ask(l.prompt!)}>{inner}</button> : <div key={i} className="line">{inner}</div>;
+        const st = { ["--i" as string]: i };
+        return l.prompt ? <button key={i} style={st} className="line rise" onClick={() => host.ask(l.prompt!)}>{inner}</button> : <div key={i} style={st} className="line rise">{inner}</div>;
       })}
     </div>
   );
 }
 
 function Read({ b }: { b: Of<"read"> }) {
-  return <article className="read"><h1>{b.title}</h1><p>{b.extract}</p></article>;
+  return <article className="read"><h1 className="rise">{b.title}</h1><p className="rise" style={{ ["--i" as string]: 2 }}>{b.extract}</p></article>;
 }
 
 function Watch({ b, host }: { b: Of<"watch">; host: Host }) {
@@ -59,8 +60,8 @@ function Track({ b }: { b: Of<"track"> }) {
     <div className="track">
       <h1>{b.place}</h1>
       <div className="days">
-        {b.days.map((d) => (
-          <div className="day" key={d.date}>
+        {b.days.map((d, i) => (
+          <div className="day rise" style={{ ["--i" as string]: i }} key={d.date}>
             <div className="col">
               <span className="hi" style={{ bottom: `${100 - y(d.hi) + 3}%` }}>{d.hi}°</span>
               <i className="bar" style={{ top: `${y(d.hi)}%`, bottom: `${100 - y(d.lo)}%` }} />
@@ -89,8 +90,8 @@ function Week({ monday, cols, from, to, height, events, slots = [], chosen, lit,
       <div />
       {days.map((d) => <div key={+d} className={`head ${sameDay(d, today) ? "today" : ""}`}><b>{d.getDate()}</b><span className="muted">{WEEKDAY[d.getDay()]}</span></div>)}
       <div className="hours">{ticks.map((h) => <span key={h} className="mono" style={{ top: `${((h - from) / (to - from)) * 100}%` }}>{h}</span>)}</div>
-      {days.map((d) => (
-        <div className="daycol" key={+d}>
+      {days.map((d, i) => (
+        <div className="daycol rise" style={{ ["--i" as string]: i }} key={+d}>
           {events.filter((e) => sameDay(parse(e.start), d)).map((e) =>
             e.ghost
               ? <button key={e.id} className="ev ghost" style={box(e.start, e.end)} onClick={onGhost}>{e.title}</button>
@@ -152,7 +153,7 @@ function Decide({ b, host }: { b: Of<"decide">; host: Host }) {
       <Week monday={monday} cols={5} from={9} to={18} height="13.5em" events={b.week} slots={b.options} chosen={chosen} lit={lit} onLit={setLit} onSlot={setChosen} />
       <div className="options">
         {b.options.map((o, i) => (
-          <button key={o.start} className={`${chosen === i ? "on" : ""} ${lit === i ? "lit" : ""}`} onMouseEnter={() => setLit(i)} onMouseLeave={() => setLit(null)} onClick={() => setChosen(i)}>{o.label}</button>
+          <button key={o.start} style={{ ["--i" as string]: i + 3 }} className={`rise ${chosen === i ? "on" : ""} ${lit === i ? "lit" : ""}`} onMouseEnter={() => setLit(i)} onMouseLeave={() => setLit(null)} onClick={() => setChosen(i)}>{o.label}</button>
         ))}
       </div>
       <Editable text={slot ? b.draft.body.replace("{slot}", slot.spoken) : b.draft.body} blank={!slot} reset={String(chosen)} read={read} />

@@ -1,6 +1,9 @@
-import "@fontsource/shippori-mincho/400.css";
-import "@fontsource/shippori-mincho/600.css";
+import "@fontsource/archivo/600.css";
+import "@fontsource/archivo/800.css";
+import "@fontsource/archivo/900.css";
 import "@fontsource/zen-kaku-gothic-new/400.css";
+import "@fontsource/zen-kaku-gothic-new/700.css";
+import "@fontsource/zen-kaku-gothic-new/900.css";
 import "@fontsource/ibm-plex-mono/400.css";
 import "./style.css";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -11,6 +14,8 @@ import { Pattern, type Host } from "./patterns.tsx";
 const post = (path: string, body: unknown) => fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
 
 type Receipt = { text: string; token: string; undoMs: number; live: boolean };
+/** One mark per answer this session. Together they are the page's memory, and each is a way back. */
+type Mark = { id: string; prompt: string; tier: number };
 
 function Canvas() {
   const [view, setView] = useState<ViewSpec | null>(null);
@@ -18,6 +23,7 @@ function Canvas() {
   const [waiting, setWaiting] = useState(false);
   const [receipt, setReceipt] = useState<Receipt | null>(null);
   const [ms, setMs] = useState(0);
+  const [marks, setMarks] = useState<Mark[]>([]);
   const voice = useRef<HTMLTextAreaElement>(null);
   const primary = useRef<(() => void) | null>(null);
   const run = useRef(0);
@@ -44,6 +50,7 @@ function Canvas() {
           setReceipt(null);
           setView(e.view);
           setMs(e.ms);
+          setMarks((m) => (m.some((x) => x.id === e.view.id) ? m : [...m, { id: e.view.id, prompt: e.view.intent.raw.trim(), tier: e.view.tier }].slice(-48)));
           document.documentElement.dataset.tone = e.view.theme.tone;
         }
       }
@@ -79,6 +86,12 @@ function Canvas() {
     setReceipt({ text, live: r.undoMs > 0, ...r });
     if (r.undoMs > 0) setTimeout(() => setReceipt((c) => (c?.token === r.token ? { ...c, live: false } : c)), r.undoMs);
   }, []);
+  const show = async (id: string) => {
+    const r = await (await post("/api/show", { id })).json() as { view: ViewSpec | null };
+    if (!r.view) return;
+    run.current++; primary.current = null; setReceipt(null); setWaiting(false); setDraft(""); setView(r.view);
+    document.documentElement.dataset.tone = r.view.theme.tone;
+  };
   const undo = async () => { if (receipt) { await post("/api/undo", { token: receipt.token }); setReceipt(null); } };
 
   const onKey = (e: React.KeyboardEvent) => {
@@ -95,19 +108,24 @@ function Canvas() {
   const typing = !!draft && !waiting;
   return (
     <div className="canvas">
+      {marks.length > 0 && (
+        <nav className="marks" aria-label="Earlier answers">
+          {marks.map((m) => <button key={m.id} className={m.id === view?.id ? "on" : ""} data-tier={m.tier} title={m.prompt} aria-label={m.prompt} onClick={() => void show(m.id)} />)}
+        </nav>
+      )}
       <main className={`stage ${typing && view ? "hushed" : ""}`}>
         {view && (
           <div className="view" key={view.id} data-pattern={view.body.pattern} data-tier={view.tier} data-ms={ms} style={{ ["--scale" as string]: view.theme.scale }}>
             <Pattern view={view} host={host} />
             {receipt && (
               <div className="after">
-                <div className="receipt" role="status"><span>{receipt.text}</span>{receipt.live && <button onClick={undo}>Undo</button>}</div>
-                {receipt.live && <div className="fuse" style={{ animationDuration: `${receipt.undoMs}ms` }} />}
+                <div className="receipt" role="status"><span>{receipt.text}</span>{receipt.live && <button onClick={undo}>Undo</button>}{receipt.live && <i className="fuse" style={{ animationDuration: `${receipt.undoMs}ms` }} />}</div>
               </div>
             )}
           </div>
         )}
       </main>
+      {waiting && <i className="sweep" />}
       <textarea ref={voice} className={`voice ${view ? "" : "alone"} ${waiting ? "waiting" : ""}`} rows={1} value={draft} aria-label="Ask for anything" autoFocus spellCheck={false}
         onChange={(e) => setDraft(e.target.value.replace(/\n/g, ""))} onKeyDown={onKey} />
       <footer className="foot mono">

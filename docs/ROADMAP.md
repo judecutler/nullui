@@ -1,0 +1,63 @@
+# Roadmap and standing review
+
+Each work session starts here. Ask the four questions, do the top unblocked item, update this file, commit.
+
+## The four questions
+
+1. What can I do now to bring this product into reality?
+2. How close is it?
+3. What is missing?
+4. What is too much?
+
+## Review, 26 Dec 2026
+
+**How close.** The product loop is real: an empty page, a typed prompt, a designed answer, an action with undo, and learning from use. The connection to the user's own browser works against a test site. What stands between this and a product someone could use daily is real data. Nothing has yet touched a live site or a real account. I would put it at a convincing demo and roughly a third of the way to the prototype defined in `PLAN.md`.
+
+**What is missing, in order of how much it blocks.**
+
+1. Live verification of the four recipes. Blocked on network access to the sites.
+2. Real mail and calendar through the browser connection. Needs recipes for one mail and one calendar provider, and the owner at their machine.
+3. A model in the loop: intent parsing measured on an eval set, then recipe writing for unknown sites. Blocked on a working model adapter.
+4. Research and comparison views with cited sources and quarantined extraction.
+5. The eval set of fifty prompts, so every change is scored.
+6. Onboarding: installer, extension install prompt, first run.
+7. Voice.
+
+**What is too much.**
+
+- Four planning documents overlap. Fold `EXPERIENCE.md` craft rules into `DESIGN.md` once the design settles.
+- The sample mailbox is doing the job real accounts should. It stays only until item 2 lands, then moves to tests.
+- The manifest protocol is ahead of need. No real site publishes one. Keep the reader, add nothing to it until a real site is interested.
+
+## Queue
+
+Unblocked, no owner needed:
+
+- [ ] Eval set: fifty prompts across the verbs, with expected intent, scored by `npm run eval`. Report rule-parser accuracy.
+- [ ] Widen the rule parser where the eval set shows misses.
+- [ ] Research pattern (`compare`, `answer with sources`) built against fixture search results, with the quarantine boundary and an injection test.
+- [ ] Short events in the week grid show no title. Give them a label beside the block.
+- [ ] Drag a ghost event to move it. Drag across a day to propose a time.
+- [ ] Phone-width layout.
+- [ ] Capsules: sandboxed generated functions, starting with a unit converter written by hand as the reference.
+- [ ] Profile inspector: `what do you know about me` shows and erases the local store.
+- [ ] Onboarding page and first-run flow in the desktop shell.
+- [ ] Fold the planning documents together.
+
+Blocked on network access (see `README.md` for the host list):
+
+- [ ] Record real responses, replace the hand-written fixtures, fix the recipes against them.
+- [ ] Download an open-weight model and score it on the eval set.
+
+Blocked on the owner being present:
+
+- [ ] Load the extension in their own browser and run the recipes through real sessions.
+- [ ] Mail and calendar recipes for their provider.
+- [ ] Decide which model adapter to make the default.
+
+## Rules for unattended sessions
+
+- Keep every test green. Commit small. Push to `main`.
+- Never claim a piece works beyond how it was checked. Update the table in `README.md`.
+- Do not touch real accounts, send anything, or sign in anywhere.
+- If the queue's unblocked items are done, review the product against the four questions and write what you find here. Do not invent work to fill time.

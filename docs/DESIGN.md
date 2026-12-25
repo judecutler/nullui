@@ -4,17 +4,28 @@ The look and the interaction model of the canvas. These are commitments, and the
 
 ## Design system
 
-1. **Direction.** Sumi ink on washi paper. Empty space is the main material.
-2. **Type.** Shippori Mincho for anything the user reads as an answer or types as a prompt. Zen Kaku Gothic New for running text. IBM Plex Mono for hours and source labels. One modular scale, ratio 1.333.
-3. **Colour.** Paper `#f3efe6`, surface `#e9e3d6`, ink `#1b1a17`, muted `#6f695e`, hairline `#d6cebd`, and one accent, seal vermilion `#b8381a`. The dark tone swaps paper and ink and keeps the same six roles.
-4. **Depth.** None. No shadows and no cards. Alignment and space group things. A hairline appears only where something is being measured, such as the top of a day in a week.
-5. **Signature.** The seal. A small vermilion square marks the single primary action of a view, the way a seal closes a letter. The caret is the same vermilion. Nothing else on the page uses it except the thing the user has chosen.
+1. **Direction.** White concrete, black type, one signal. Brutalist blocks with the precision of a developer tool.
+2. **Type.** Archivo at weights 800 and 900 for anything the user types or reads as an answer, set tight and large. Zen Kaku Gothic New for running text and for Japanese at every weight. IBM Plex Mono, small and uppercase, for hours, sources and other machine facts.
+3. **Colour.** True white `#ffffff`, ink `#0a0a0a`, surface `#efefef`, muted `#5a5a5a`, hairline `#dcdcdc`, and one signal, orange `#ff4a14`. The single gradient runs from that orange to amber `#ffb000` and appears only on the thing that is live: the current mark, a chosen time, today, the undo fuse, the wait bar. The dark tone swaps white and ink.
+4. **Depth.** None. No shadows, no rounded corners, no cards. Solid blocks and 2px black rules carry the structure. Hairlines only divide.
+5. **Signature.** The block. The caret is a block. The one primary action of a view is a solid black block. Events are blocks, a forecast is blocks, and each answer leaves a block behind in the marks.
+
+## Aliveness
+
+The page starts with nothing on it but a caret, and gathers life as it is used.
+
+- **Marks.** Each answer adds one block to a row along the top. Its height shows how far Nullui went for it: short for the cache, taller for rules, tallest for a model. The current one burns orange. Pressing any mark returns to that answer, so the decoration is also the history.
+- **Arrival.** A new view lays itself down piece by piece in reading order. Forecast blocks grow from the ground. Rules draw from the left.
+- **Response.** A line that leads somewhere inverts to black under the pointer. The action block lifts. A chosen time fills with heat.
+- **Waiting.** A bar of heat runs along the bottom edge. No spinner.
+
+Motion respects the reduced-motion setting.
 
 ## Interaction model
 
 1. **The object.** The page. There is no text box, window chrome, menu or sidebar. The user writes on the page and the page becomes the answer.
 2. **Direct moves.**
-   - Type anywhere, with no click. The words appear as ink. Enter sends them, Escape wipes them.
+   - Type anywhere, with no click. The words appear large and black behind a block caret. Enter sends them, Escape wipes them.
    - In a scheduling decision, pick a time on the week itself or on its label. The reply rewrites as you choose.
    - A proposed event is a dashed outline in the week. Press it to make it real.
    - A draft is editable where it stands.
@@ -32,6 +43,7 @@ The look and the interaction model of the canvas. These are commitments, and the
 | ← → | previous and next, while watching |
 | Alt ← | back |
 | Ctrl/Cmd Z | undo, while the window is open |
+| click a mark | return to that answer |
 
 ## Not built yet
 
