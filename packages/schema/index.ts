@@ -1,7 +1,7 @@
 // The six shapes everything in Nullui is made of. See PLAN.md section 3.
 import { z } from "zod";
 
-export const Verb = z.enum(["watch", "read", "find", "compare", "message", "schedule", "track", "brief", "adjust", "navigate", "unknown"]);
+export const Verb = z.enum(["watch", "read", "find", "compare", "message", "schedule", "track", "brief", "adjust", "navigate", "profile", "unknown"]);
 export type Verb = z.infer<typeof Verb>;
 
 export const Intent = z.object({
@@ -39,6 +39,8 @@ export type Draft = z.infer<typeof Draft>;
 export const Action = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("mail.send"), label: z.string(), draft: Draft }),
   z.object({ kind: z.literal("calendar.create"), label: z.string(), event: CalEvent }),
+  /** Erase one learned thing, or with `key: "all"` everything Nullui has learned. */
+  z.object({ kind: z.literal("profile.forget"), label: z.string(), key: z.string() }),
 ]);
 export type Action = z.infer<typeof Action>;
 
@@ -60,6 +62,8 @@ export const Body = z.discriminatedUnion("pattern", [
   z.object({ pattern: z.literal("compose"), thread: z.array(Message), draft: Draft }),
   /** Web results for a question. `summary` is present only when a model wrote one from these results, and it cites them by number. */
   z.object({ pattern: z.literal("results"), query: z.string(), summary: z.object({ text: z.string(), by: z.string() }).optional(), items: z.array(Result) }),
+  /** Everything Nullui has learned about its user, each item with a way to erase it. */
+  z.object({ pattern: z.literal("profile"), facts: z.array(z.object({ label: z.string(), value: z.string(), forget: Action.optional() })), erase: Action }),
   z.object({ pattern: z.literal("read"), title: z.string(), extract: z.string(), image: z.string().optional() }),
 ]);
 export type Body = z.infer<typeof Body>;

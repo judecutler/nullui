@@ -178,6 +178,31 @@ test("the gate repairs views that break the craft rules", () => {
   assert.ok(repairs.length >= 3);
 });
 
+test("the profile shows what was learned, and forgetting is real and undoable", async () => {
+  const { ask, n, store, tick } = make({ undoMs: 40 });
+  for (let i = 0; i < 2; i++) { await ask("kitties"); tick(4000); await ask("cat video"); tick(60000); }
+  await ask("make it darker");
+  const { view } = await ask("what do you know about me");
+  assert.ok(view.body.pattern === "profile");
+  if (view.body.pattern !== "profile") return;
+  const text = view.body.facts.map((f) => `${f.label}: ${f.value}`).join("\n");
+  assert.match(text, /History: 6 prompts/);
+  assert.match(text, /Tone: You prefer the dark tone/);
+  assert.match(text, /When you type “kitties” you mean “cat video”/);
+  assert.equal(view.sources[0]!.label, "kept only on this device");
+
+  const alias = view.body.facts.find((f) => f.label === "Meaning")!.forget!;
+  const a = await n.act([alias]);
+  assert.equal(store.alias("kitties"), null);
+  await n.undo(a.token);
+  assert.equal(store.alias("kitties"), "cat video", "undo brings it back");
+
+  await n.act([view.body.erase]);
+  assert.deepEqual([store.state.log.filter((e) => e.kind === "prompt").length, store.state.tone, Object.keys(store.state.aliases).length], [0, "paper", 0]);
+  const after = await ask("what do you know about me");
+  assert.ok(after.view.body.pattern === "profile" && after.view.body.facts.length === 1);
+});
+
 test("the rule parser holds its eval scores", async () => {
   const { score } = await import("../../../evals/run.ts");
   const set = JSON.parse((await import("node:fs")).readFileSync(new URL("../../../evals/prompts.json", import.meta.url), "utf8"));

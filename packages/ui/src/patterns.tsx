@@ -57,6 +57,28 @@ function Results({ b }: { b: Of<"results"> }) {
   );
 }
 
+function Profile({ b, host }: { b: Of<"profile">; host: Host }) {
+  const [gone, setGone] = useState<number[]>([]);
+  const erase = () => { if (!host.acted) void host.act([b.erase], "Forgotten."); };
+  useEffect(() => { host.primary.current = null; });
+  useEffect(() => { if (!host.acted) setGone([]); }, [host.acted]);
+  const all = host.acted && gone.length === 0;
+  return (
+    <div className="profile">
+      <dl>
+        {b.facts.map((f, i) => (
+          <div key={i} className={`rise ${gone.includes(i) || all ? "gone" : ""}`} style={{ ["--i" as string]: i }}>
+            <dt className="mono">{f.label}</dt>
+            <dd>{f.value}</dd>
+            {f.forget && !host.acted && <button className="forget mono" onClick={() => { setGone((g) => [...g, i]); void host.act([f.forget!], "Forgotten."); }}>Forget</button>}
+          </div>
+        ))}
+      </dl>
+      {!host.acted && b.facts.some((f) => f.forget) && <Seal onPress={erase}>{b.erase.label}</Seal>}
+    </div>
+  );
+}
+
 function Read({ b }: { b: Of<"read"> }) {
   return <article className="read"><h1 className="rise">{b.title}</h1><p className="rise" style={{ ["--i" as string]: 2 }}>{b.extract}</p></article>;
 }
@@ -208,6 +230,7 @@ export function Pattern({ view, host }: { view: ViewSpec; host: Host }) {
   switch (b.pattern) {
     case "answer": return <Answer b={b} host={host} />;
     case "read": return <Read b={b} />;
+    case "profile": return <Profile b={b} host={host} />;
     case "results": return <Results b={b} />;
     case "watch": return <Watch b={b} host={host} />;
     case "track": return <Track b={b} />;

@@ -41,7 +41,7 @@ Unblocked, no owner needed:
 - [ ] Drag a ghost event to move it. Drag across a day to propose a time.
 - [ ] Phone-width layout.
 - [ ] Capsules: sandboxed generated functions, starting with a unit converter written by hand as the reference.
-- [ ] Profile inspector: `what do you know about me` shows and erases the local store.
+- [x] Profile inspector: `what do you know about me` lists what was learned. Each row can be forgotten, or everything at once, with undo.
 - [ ] Onboarding page and first-run flow in the desktop shell.
 - [ ] Fold the planning documents together.
 

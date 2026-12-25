@@ -72,7 +72,7 @@ export class Nullui {
       const { body, sources } = await this.build(intent);
       view = gate({ id: this.id(), intent, body, sources, theme: this.d.store.theme(body.pattern), tier }).view;
       const missed = body.pattern === "answer" && sources[0]?.label === "Search the web";
-      if (!missed && !intent.refersToView) this.cache.set(sig, { view, at: now.getTime() });
+      if (!missed && !intent.refersToView && intent.verb !== "profile") this.cache.set(sig, { view, at: now.getTime() });
       this.missed = missed;
     }
     if (speculative) return;
@@ -199,6 +199,22 @@ export class Nullui {
           const monday = weekStart(addDays(now, intent.constraints.week === "next" ? 7 : 0));
           return { body: { pattern: "agenda", weekStart: iso(monday), events: await accounts.events(monday, addDays(monday, 7)) }, sources: [accounts.source] };
         }
+        case "profile": {
+          const s = this.d.store.state;
+          const forget = (key: string): Action => ({ kind: "profile.forget", label: "Forget", key });
+          const prompts = s.log.filter((e) => e.kind === "prompt");
+          const byVerb = new Map<string, number>();
+          for (const e of prompts) { const v = e.signature?.split("|")[0] ?? "unknown"; byVerb.set(v, (byVerb.get(v) ?? 0) + 1); }
+          const top = [...byVerb].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([v, n]) => `${v} ${n}`).join(", ");
+          const facts = [
+            ...(prompts.length ? [{ label: "History", value: `${prompts.length} prompts kept on this device. Most asked: ${top}.`, forget: forget("log") }] : []),
+            ...(s.tone !== "paper" ? [{ label: "Tone", value: "You prefer the dark tone.", forget: forget("tone") }] : []),
+            ...Object.entries(s.scale).map(([p, n]) => ({ label: "Size", value: `You read ${p} views at ${Math.round((n ?? 1) * 100)}%.`, forget: forget(`scale:${p}`) })),
+            ...Object.entries(s.aliases).filter(([, a]) => a.n >= 2).map(([from, a]) => ({ label: "Meaning", value: `When you type “${from}” you mean “${a.to}”.`, forget: forget(`alias:${from}`) })),
+            ...(s.home ? [{ label: "Home", value: s.home.name, forget: forget("home") }] : []),
+          ];
+          return { body: { pattern: "profile", facts: facts.length ? facts : [{ label: "Nothing yet", value: "Nullui has learned nothing about you." }], erase: { kind: "profile.forget", label: "Forget everything", key: "all" } }, sources: [{ label: "kept only on this device" }] };
+        }
         case "compare": case "find": case "unknown": {
           // No recipe knows this. Search the web and show what is there, with a cited summary if a model is connected.
           const found = await search(fetcher, intent.raw.trim());
@@ -222,6 +238,7 @@ export class Nullui {
     const commits: Array<() => Promise<void>> = [];
     for (const a of actions) {
       if (a.kind === "calendar.create") { await accounts.createEvent(a.event); undos.push(() => accounts.removeEvent(a.event.id)); }
+      else if (a.kind === "profile.forget") { const before = this.d.store.snapshot(); this.d.store.forget(a.key); undos.push(async () => this.d.store.restore(before)); }
       else commits.push(() => accounts.send(a.draft));
     }
     // Once mail has left, the whole gesture is past undoing. A gesture with only reversible effects stays undoable.

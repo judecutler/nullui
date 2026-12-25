@@ -12,6 +12,8 @@ export function parseIntent(raw: string, ctx: Context): Intent {
   const t = clean(raw);
   if (!t) return mk(raw, "unknown");
 
+  if (/\b(what do you know about me|what have you learned|my (profile|data)|forget (me|everything))\b/.test(t)) return mk(raw, "profile");
+
   if (t === "back") return mk(raw, "navigate", "back", {}, true);
   const adj = [...t.matchAll(/\b(darker|lighter|bigger|larger|smaller)\b/g)].map((m) => m[1]!);
   if (adj.length && t.replace(/\b(make|it|and|a|bit|much|the|text|this|darker|lighter|bigger|larger|smaller)\b/g, "").trim() === "")
@@ -55,4 +57,4 @@ export const signature = (i: Intent) =>
   [i.verb, i.object, ...Object.entries(i.constraints).filter(([k]) => k !== "say").sort().map(([k, v]) => `${k}=${v}`)].join("|");
 
 export const patternFor = (i: Intent): Pattern =>
-  i.verb === "watch" ? "watch" : i.verb === "track" ? "track" : i.verb === "schedule" ? "agenda" : i.verb === "read" ? "read" : i.verb === "message" && i.object ? "compose" : i.verb === "compare" || i.verb === "find" || i.verb === "unknown" ? "results" : "answer";
+  i.verb === "watch" ? "watch" : i.verb === "track" ? "track" : i.verb === "schedule" ? "agenda" : i.verb === "read" ? "read" : i.verb === "profile" ? "profile" : i.verb === "message" && i.object ? "compose" : i.verb === "compare" || i.verb === "find" || i.verb === "unknown" ? "results" : "answer";

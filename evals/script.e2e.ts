@@ -123,6 +123,16 @@ test("8: a comparison shows real web results, each linked to its source", async 
   assert.equal(await v.locator("button").count(), 0, "a results view offers no action a hostile page could trigger");
 });
 
+test("the profile lists what was learned and forgets a row on request", async () => {
+  const v = await say("what do you know about me", "profile");
+  assert.match(await v.innerText(), /prompts kept on this device/i);
+  await v.locator("dl > div").first().hover();
+  await v.getByRole("button", { name: "Forget", exact: true }).first().click();
+  await page.waitForSelector(".receipt");
+  assert.equal(await v.locator("dl > div.gone").count(), 1);
+  await page.getByRole("button", { name: "Undo" }).click();
+});
+
 test("12: an honest miss", async () => {
   const v = await say("teach my parrot to file taxes", "answer");
   assert.match(await v.innerText(), /Nothing I can reach answers/);

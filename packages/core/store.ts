@@ -40,4 +40,17 @@ export class Store {
     this.save();
   }
   erase() { this.state = empty(); this.save(); }
+  snapshot(): State { return structuredClone(this.state); }
+  restore(s: State) { this.state = s; this.save(); }
+  /** Forget one learned thing by key: `all`, `tone`, `log`, `home`, `scale:<pattern>` or `alias:<prompt>`. */
+  forget(key: string) {
+    const s = this.state;
+    if (key === "all") this.state = empty();
+    else if (key === "tone") s.tone = "paper";
+    else if (key === "log") s.log = [];
+    else if (key === "home") delete s.home;
+    else if (key.startsWith("scale:")) delete s.scale[key.slice(6) as Pattern];
+    else if (key.startsWith("alias:")) delete s.aliases[key.slice(6)];
+    this.save();
+  }
 }

@@ -114,6 +114,17 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .results .text { display: block; font-family: var(--display); font-weight: 800; font-size: 1.3em; line-height: 1.15; letter-spacing: -0.015em; }
 .results .detail { display: block; color: var(--muted); margin-top: 0.4em; font-size: 0.95em; }
 
+/* profile: what Nullui has learned, one row each. Forget appears on the row under the pointer. */
+.profile { display: grid; gap: 2rem; }
+.profile dl > div { display: grid; grid-template-columns: 6.5rem 1fr auto; gap: 0 1rem; align-items: baseline; padding: 1em 0; border-bottom: 1px solid var(--line); transition: opacity 0.3s, text-decoration-color 0.3s; }
+.profile dt { color: var(--muted); }
+.profile dd { font-family: var(--display); font-weight: 800; font-size: 1.3em; line-height: 1.2; letter-spacing: -0.015em; }
+.profile .forget { opacity: 0; padding: 0.5em 0.8em; outline: var(--rule) solid var(--ink); outline-offset: calc(var(--rule) * -1); background: var(--bg); box-shadow: 3px 3px 0 var(--ink); transition: opacity 0.12s, transform 0.1s var(--ease), box-shadow 0.1s var(--ease); }
+.profile dl > div:hover .forget, .profile .forget:focus-visible { opacity: 1; }
+.profile .forget:active { transform: translate(3px, 3px); box-shadow: none; }
+.profile .gone { opacity: 0.3; }
+.profile .gone dd { text-decoration: line-through; text-decoration-thickness: 2px; }
+
 /* read */
 .read { display: grid; gap: 1.8em; max-width: 46rem; margin: 0 auto; }
 .read h1 { font-family: var(--display); font-weight: 900; font-size: clamp(3rem, 8vw, 6.5em); line-height: 0.92; letter-spacing: -0.045em; text-transform: uppercase; padding-bottom: 0.18em; border-bottom: 0.09em solid var(--ink); overflow-wrap: anywhere; }
@@ -184,7 +195,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .draft .blank { display: inline-block; width: 7em; height: 0.95em; background: var(--surface); vertical-align: -0.1em; }
 
 /* Each pattern sets how wide its slab is. The content fills the slab. */
-[data-pattern="answer"] { --w: 50rem; } [data-pattern="results"] { --w: 58rem; } [data-pattern="read"] { --w: 48rem; }
+[data-pattern="answer"], [data-pattern="profile"] { --w: 50rem; } [data-pattern="results"] { --w: 58rem; } [data-pattern="read"] { --w: 48rem; }
 [data-pattern="decide"], [data-pattern="compose"] { --w: 50rem; } [data-pattern="track"] { --w: 54rem; }
 .slab .answer, .slab .results, .slab .read, .slab .decide, .slab .compose { max-width: none; margin: 0; }
 .slab .after { max-width: none; margin-left: 0; margin-right: 0; }

@@ -50,6 +50,9 @@ export function gate(input: ViewSpec): Verdict {
         if (!/\[\d+\]/.test(t)) { note("summary without a citation dropped"); b.summary = undefined; } else b.summary.text = t;
       }
       break;
+    case "profile":
+      if (b.facts.length > 12) { note("profile trimmed"); b.facts = b.facts.slice(0, 12); }
+      break;
     case "read":
       if (b.extract.length > LIMITS.extractChars) { note("extract clipped"); b.extract = clip(b.extract, LIMITS.extractChars); }
       break;

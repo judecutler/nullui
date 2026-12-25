@@ -46,6 +46,8 @@ npm run e2e:desktop  # the Electron shell, and the browser extension in Chrome
 | Actions with undo, mail held for the undo window | Tested |
 | Learning a rephrase after a miss | Tested |
 | Restyle by prompt, kept across views | Tested |
+| Profile inspector with forget and undo | Tested |
+| Arrival and pointer-lean motion | Checked by eye from frames captured mid-motion |
 | Recipes as data (`commons/recipes`), with a validator that rejects code, plain http and unknown keys | Tested |
 | Video, weather and reference recipes | Tested against hand-written fixtures only. **Never run against the live sites** |
 | Site manifest reader (`/.well-known/nullui.json`), asked before any recipe | Tested over real http against a local fixture site, including a hostile manifest |
