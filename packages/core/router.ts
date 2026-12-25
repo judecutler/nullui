@@ -6,13 +6,15 @@ import type { Action, Body, Intent, Message, Pattern, Source, StreamEvent, ViewS
 import type { Fetcher } from "./fetch.ts";
 import { gate } from "./gate.ts";
 import { parseIntent, patternFor, signature } from "./intent.ts";
+import { readManifest, searchVideos, type Site } from "./manifest.ts";
 import type { ModelProvider } from "./models.ts";
 import type { Accounts } from "./providers/accounts.ts";
 import { forecast, geocode, summary, videos, type Place } from "./resolvers/web.ts";
 import type { Store } from "./store.ts";
 import { addDays, at, clock, day, freeSlots, iso, parse, readWindow, weekStart } from "./time.ts";
 
-export type Deps = { accounts: Accounts; fetcher: Fetcher; store: Store; model: ModelProvider | null; now: () => Date; undoMs: number; defaultPlace: string };
+/** `sites` are origins the user prefers. Those that publish a manifest are asked first, before any recipe. */
+export type Deps = { accounts: Accounts; fetcher: Fetcher; store: Store; model: ModelProvider | null; now: () => Date; undoMs: number; defaultPlace: string; sites?: string[] };
 
 const CACHE_MS = 60_000;
 const REPHRASE_MS = 15_000;
@@ -78,6 +80,11 @@ export class Nullui {
     yield { type: "view", view, ms };
   }
 
+  private manifests: Promise<Site[]> | null = null;
+  private sites() {
+    return (this.manifests ??= Promise.all((this.d.sites ?? []).map((o) => readManifest(this.d.fetcher, o))).then((all) => all.filter((s): s is Site => s !== null)));
+  }
+
   private id() { return `v${++this.seq}`; }
 
   /** Prompts that act on what is already on screen. */
@@ -119,6 +126,10 @@ export class Nullui {
     try {
       switch (intent.verb) {
         case "watch": {
+          for (const site of await this.sites()) {
+            const hit = await searchVideos(fetcher, site, intent.object).catch(() => null);
+            if (hit) return { body: { pattern: "watch", index: 0, queue: hit.data }, sources: [hit.source] };
+          }
           const v = await videos(fetcher, intent.object);
           return { body: { pattern: "watch", index: 0, queue: v.data }, sources: [v.source] };
         }
