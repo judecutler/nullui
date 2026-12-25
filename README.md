@@ -30,6 +30,8 @@ NULLUI_MODEL_URL=http://localhost:11434/v1 NULLUI_MODEL=<name> npm start   # any
 npm test             # types, plus core unit tests
 npm run e2e          # the demo script in a real browser, against fixtures
 npm run e2e:desktop  # the Electron shell, and the browser extension in Chrome
+npm run eval         # score the intent parser on the prompt set
+npm run live         # run every recipe against the real sites and record what they return
 ```
 
 ## What works, and how far it was checked
@@ -47,6 +49,8 @@ npm run e2e:desktop  # the Electron shell, and the browser extension in Chrome
 | Learning a rephrase after a miss | Tested |
 | Restyle by prompt, kept across views | Tested |
 | Profile inspector with forget and undo | Tested |
+| Phone-width layout | Checked by eye from screenshots at 390px. Not tried on a phone |
+| Live recipe check (`npm run live`) | Its verdicts are tested. From the build workspace every site reads as unreachable, so **it has not yet reached a live site** |
 | Arrival and pointer-lean motion | Checked by eye from frames captured mid-motion |
 | Recipes as data (`commons/recipes`), with a validator that rejects code, plain http and unknown keys | Tested |
 | Video, weather and reference recipes | Tested against hand-written fixtures only. **Never run against the live sites** |

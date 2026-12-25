@@ -3,3 +3,4 @@ dist
 .nullui
 *.log
 evals/shots
+fixtures/recorded

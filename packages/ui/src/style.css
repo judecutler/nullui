@@ -199,3 +199,23 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 [data-pattern="decide"], [data-pattern="compose"] { --w: 50rem; } [data-pattern="track"] { --w: 54rem; }
 .slab .answer, .slab .results, .slab .read, .slab .decide, .slab .compose { max-width: none; margin: 0; }
 .slab .after { max-width: none; margin-left: 0; margin-right: 0; }
+
+/* Narrow screens: the slab loses its side offset and the stack, type steps down, and wide grids scroll inside the slab. */
+@media (max-width: 640px) {
+  body { font-size: 15px; }
+  .stage { padding: 5rem 1rem 9rem; perspective: none; }
+  .slab { padding: 1.1rem; box-shadow: 4px 4px 0 0 var(--ink) !important; transform: none; }
+  .marks { padding: 1.2rem 1rem 0.7rem; height: calc(22px + 1.9rem); }
+  .voice { font-size: 2rem; bottom: 2.6rem; padding: 0 1rem; }
+  .foot { padding: 0 1rem 0.8rem; }
+  .answer .text { font-size: 1.5em; }
+  .results li a { grid-template-columns: 1.8rem 1fr; }
+  .results .site { grid-column: 2; margin-top: 0.4em; }
+  .agenda, .decide { overflow-x: auto; }
+  .agenda .week { min-width: 34rem; }
+  .track .hi { font-size: 1.7em; }
+  .profile dl > div { grid-template-columns: 1fr auto; }
+  .profile dt { grid-column: 1 / -1; }
+  .profile .forget { opacity: 1; }
+  .read h1 { font-size: 2.6rem; }
+}

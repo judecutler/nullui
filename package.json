@@ -11,7 +11,8 @@
     "test": "tsc --noEmit && node --import tsx --test packages/*/test/*.test.ts",
     "e2e": "npm run build && node --import tsx --test evals/*.e2e.ts",
     "e2e:desktop": "npm run build && xvfb-run -a node --import tsx --test evals/desktop.smoke.ts evals/bridge.smoke.ts",
-    "eval": "tsx evals/run.ts"
+    "eval": "tsx evals/run.ts",
+    "live": "tsx evals/live.ts"
   },
   "dependencies": {
     "node-html-parser": "^9.0.23",

@@ -39,7 +39,8 @@ Unblocked, no owner needed:
 - [ ] Comparison table: have the model extract the same attributes from each result into a `compare` pattern. Needs a working model to be worth building.
 - [x] Short events in the week grid carry their title beneath the block.
 - [ ] Drag a ghost event to move it. Drag across a day to propose a time.
-- [ ] Phone-width layout.
+- [x] Phone-width layout, checked from screenshots at 390px. Not tried on a real phone. The no-text-box input probably will not raise an on-screen keyboard, which needs its own design.
+- [x] `npm run live`: runs every recipe against the real sites, reports each as works, stale or unreachable, and records the raw responses. This is the one-minute step that unblocks live verification.
 - [ ] Capsules: sandboxed generated functions, starting with a unit converter written by hand as the reference.
 - [x] Profile inspector: `what do you know about me` lists what was learned. Each row can be forgotten, or everything at once, with undo.
 - [ ] Onboarding page and first-run flow in the desktop shell.
@@ -47,7 +48,7 @@ Unblocked, no owner needed:
 
 Blocked on network access (see `README.md` for the host list):
 
-- [ ] Record real responses, replace the hand-written fixtures, fix the recipes against them.
+- [ ] Run `npm run live`, replace the hand-written fixtures with what it records, fix any recipe it reports stale.
 - [ ] Download an open-weight model and score it on the eval set.
 
 Blocked on the owner being present:

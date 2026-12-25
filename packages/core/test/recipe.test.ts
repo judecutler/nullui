@@ -29,6 +29,19 @@ test("a response that no longer matches marks the recipe stale", async () => {
   await assert.rejects(run(Recipe.parse(base), "video", { query: "x" }, async () => "<html>blocked</html>"), StaleRecipe);
 });
 
+test("the live check tells a working recipe from a stale one and from an unreachable site", async () => {
+  const { check } = await import("../../../evals/live.ts");
+  const { FIXTURES, fixtureFetcher } = await import("../fetch.ts");
+  const fixtures = fixtureFetcher(new URL("../../../fixtures", import.meta.url).pathname, [...FIXTURES, [/duckduckgo/, "search-results.html"]]);
+  const fetcher = async (u: string) => {
+    if (u.includes("wikipedia")) return "<html>We changed our API</html>";
+    if (u.includes("geocoding")) throw new Error("fetch failed");
+    return fixtures(u);
+  };
+  const rows = Object.fromEntries((await check(fetcher)).map((r) => [r.id, r.state]));
+  assert.deepEqual(rows, { "duckduckgo-search": "works", "open-meteo-forecast": "works", "open-meteo-geocode": "unreachable", "wikipedia-summary": "stale", "youtube-search": "works" });
+});
+
 test("paths cannot reach into prototypes", async () => {
   const r = Recipe.parse({ ...base, fields: { ...base.fields, title: "__proto__.constructor.name" } });
   await assert.rejects(run(r, "video", { query: "x" }, async () => JSON.stringify({ items: [{ id: "a" }] })), StaleRecipe);
