@@ -3,6 +3,7 @@
 //   tier 1  rules parse it and a recipe or account fills it  no model
 //   tier 2  a model parses it, then tier 1 fills it
 import type { Action, Body, Intent, Message, Pattern, Source, StreamEvent, ViewSpec } from "../schema/index.ts";
+import { compute } from "./calc.ts";
 import type { Fetcher } from "./fetch.ts";
 import { gate } from "./gate.ts";
 import { parseIntent, patternFor, signature } from "./intent.ts";
@@ -14,7 +15,7 @@ import type { Store } from "./store.ts";
 import { addDays, at, clock, day, freeSlots, iso, parse, readWindow, weekStart } from "./time.ts";
 
 /** `sites` are origins the user prefers. Those that publish a manifest are asked first, before any recipe. */
-export type Deps = { accounts: Accounts; fetcher: Fetcher; store: Store; model: ModelProvider | null; now: () => Date; undoMs: number; defaultPlace: string; sites?: string[] };
+export type Deps = { accounts: Accounts; fetcher: Fetcher; store: Store; model: ModelProvider | null; now: () => Date; undoMs: number; defaultPlace: string; sites?: string[]; status?: () => { browser: boolean; liveWeb: boolean } };
 
 const CACHE_MS = 60_000;
 const REPHRASE_MS = 15_000;
@@ -72,7 +73,7 @@ export class Nullui {
       const { body, sources } = await this.build(intent);
       view = gate({ id: this.id(), intent, body, sources, theme: this.d.store.theme(body.pattern), tier }).view;
       const missed = body.pattern === "answer" && sources[0]?.label === "Search the web";
-      if (!missed && !intent.refersToView && intent.verb !== "profile") this.cache.set(sig, { view, at: now.getTime() });
+      if (!missed && !intent.refersToView && intent.verb !== "profile" && intent.verb !== "status") this.cache.set(sig, { view, at: now.getTime() });
       this.missed = missed;
     }
     if (speculative) return;
@@ -198,6 +199,19 @@ export class Nullui {
           }
           const monday = weekStart(addDays(now, intent.constraints.week === "next" ? 7 : 0));
           return { body: { pattern: "agenda", weekStart: iso(monday), events: await accounts.events(monday, addDays(monday, 7)) }, sources: [accounts.source] };
+        }
+        case "compute":
+          return { body: { pattern: "answer", lines: [{ text: compute(intent.raw) ?? "" }] }, sources: [{ label: "computed on this device" }] };
+        case "status": {
+          const st = this.d.status?.() ?? { browser: false, liveWeb: false };
+          const sites = (await this.sites()).map((s) => s.manifest.site.name);
+          return { body: { pattern: "answer", lines: [
+            { text: st.browser ? "Your browser is connected" : "Your browser is not connected", detail: st.browser ? "Pages are read inside the accounts you are signed in to there." : "Load the extension from apps/extension in Chrome, then open this page in Chrome." },
+            { text: this.d.model ? `Model: ${this.d.model.name}` : "No model connected", detail: this.d.model ? "Used only for prompts the built-in rules cannot place, and for summaries." : "Built-in rules place prompts. Anything else gets web results with no summary." },
+            { text: st.liveWeb ? "Web data is live" : "Web data is sample data", detail: st.liveWeb ? "Recipes fetch from the real sites." : "Started with NULLUI_FIXTURES=1. Nothing shown is current." },
+            { text: "Mail and calendar are sample data", detail: "Real accounts are not wired in yet." },
+            ...(sites.length ? [{ text: `Preferred sites: ${sites.join(", ")}` }] : []),
+          ] }, sources: [{ label: "this device" }] };
         }
         case "profile": {
           const s = this.d.store.state;

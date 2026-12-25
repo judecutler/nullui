@@ -13,7 +13,7 @@ npm start                       # live web data
 npm run desktop                 # the same thing in a desktop window
 ```
 
-Then open http://127.0.0.1:4747 and type. Try `cat video`, `next`, `weather this weekend`, `anything important today?`, `dana`, `anything from mom?`, `reply that I'll be there sunday`, `what's on this week`, `dentist tuesday 3pm`, `what is wabi-sabi`, `make it darker and bigger`, `back`.
+Then open http://127.0.0.1:4747 and type. Try `cat video`, `next`, `weather this weekend`, `anything important today?`, `dana`, `anything from mom?`, `reply that I'll be there sunday`, `what's on this week`, `dentist tuesday 3pm`, `what is wabi-sabi`, `compare the three best e-ink tablets`, `18% of 240`, `5 miles in km`, `make it darker and bigger`, `what do you know about me`, `status`, `back`.
 
 To prefer sites that publish a manifest: `NULLUI_SITES=https://a.example,https://b.example npm start`.
 
@@ -49,6 +49,9 @@ npm run live         # run every recipe against the real sites and record what t
 | Learning a rephrase after a miss | Tested |
 | Restyle by prompt, kept across views | Tested |
 | Profile inspector with forget and undo | Tested |
+| Sums and unit conversions, computed on the device | Tested |
+| `status` view: what is connected and what is sample data | Tested |
+| Fresh clone to first answer | Checked once by hand |
 | Phone-width layout | Checked by eye from screenshots at 390px. Not tried on a phone |
 | Live recipe check (`npm run live`) | Its verdicts are tested. From the build workspace every site reads as unreachable, so **it has not yet reached a live site** |
 | Arrival and pointer-lean motion | Checked by eye from frames captured mid-motion |

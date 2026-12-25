@@ -1,7 +1,7 @@
 // The six shapes everything in Nullui is made of. See PLAN.md section 3.
 import { z } from "zod";
 
-export const Verb = z.enum(["watch", "read", "find", "compare", "message", "schedule", "track", "brief", "adjust", "navigate", "profile", "unknown"]);
+export const Verb = z.enum(["watch", "read", "find", "compare", "message", "schedule", "track", "brief", "adjust", "navigate", "profile", "compute", "status", "unknown"]);
 export type Verb = z.infer<typeof Verb>;
 
 export const Intent = z.object({

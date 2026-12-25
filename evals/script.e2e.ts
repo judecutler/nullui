@@ -133,6 +133,15 @@ test("the profile lists what was learned and forgets a row on request", async ()
   await page.getByRole("button", { name: "Undo" }).click();
 });
 
+test("sums and conversions are answered on the device, and status tells the truth", async () => {
+  assert.match(await (await say("5 miles in km", "answer")).innerText(), /5 miles is 8\.04672 km/);
+  assert.match(await page.locator(".foot").innerText(), /computed on this device/i);
+  const s = await (await say("status", "answer")).innerText();
+  assert.match(s, /Your browser is not connected/);
+  assert.match(s, /Web data is sample data/);
+  assert.match(s, /Mail and calendar are sample data/);
+});
+
 test("12: an honest miss", async () => {
   const v = await say("teach my parrot to file taxes", "answer");
   assert.match(await v.innerText(), /Nothing I can reach answers/);

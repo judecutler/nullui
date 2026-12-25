@@ -43,6 +43,7 @@ export function start(o: Options): Promise<Server & { bridge: Bridge }> {
     // When the user's browser is connected, pages are fetched there, inside their own sessions.
     fetcher: (url) => (bridge.connected && !o.fixtures ? bridge.fetch(url) : base(url)),
     sites: o.sites,
+    status: () => ({ browser: bridge.connected, liveWeb: !o.fixtures }),
     store: new Store(o.statePath),
     model: modelFromEnv(),
     now,

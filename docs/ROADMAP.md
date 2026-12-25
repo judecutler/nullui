@@ -41,7 +41,10 @@ Unblocked, no owner needed:
 - [ ] Drag a ghost event to move it. Drag across a day to propose a time.
 - [x] Phone-width layout, checked from screenshots at 390px. Not tried on a real phone. The no-text-box input probably will not raise an on-screen keyboard, which needs its own design.
 - [x] `npm run live`: runs every recipe against the real sites, reports each as works, stale or unreachable, and records the raw responses. This is the one-minute step that unblocks live verification.
-- [ ] Capsules: sandboxed generated functions, starting with a unit converter written by hand as the reference.
+- [x] Sums and unit conversions answered on the device as one line. A converter does not need an interface, so it is an answer, not a capsule.
+- [x] `status` shows what is connected and what is sample data.
+- [x] A fresh clone installs, builds, starts and answers a prompt. Checked once by hand.
+- [ ] Capsules: sandboxed generated functions for things that do need an interface, starting with a timer written by hand as the reference.
 - [x] Profile inspector: `what do you know about me` lists what was learned. Each row can be forgotten, or everything at once, with undo.
 - [ ] Onboarding page and first-run flow in the desktop shell.
 - [ ] Fold the planning documents together.

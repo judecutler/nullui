@@ -1,6 +1,7 @@
 // Tier 1: turn a prompt into an Intent with rules only. No model, a few microseconds.
 // Anything the rules cannot place comes back as `unknown` and goes to a model if one is connected.
 import type { Intent, Pattern } from "../schema/index.ts";
+import { compute } from "./calc.ts";
 import { iso, parseWhen } from "./time.ts";
 
 export type Context = { contacts: string[]; viewing: Pattern | null; now: Date };
@@ -13,6 +14,9 @@ export function parseIntent(raw: string, ctx: Context): Intent {
   if (!t) return mk(raw, "unknown");
 
   if (/\b(what do you know about me|what have you learned|my (profile|data)|forget (me|everything))\b/.test(t)) return mk(raw, "profile");
+
+  if (/^(status|setup|settings|connect|what'?s connected)$/.test(t)) return mk(raw, "status");
+  if (compute(raw)) return mk(raw, "compute", t);
 
   if (t === "back") return mk(raw, "navigate", "back", {}, true);
   const adj = [...t.matchAll(/\b(darker|lighter|bigger|larger|smaller)\b/g)].map((m) => m[1]!);
