@@ -4,6 +4,8 @@ Nullui is a browser shell with no visible browser. The user types or speaks, and
 
 This plan covers the prototype: one user, one desktop machine, real accounts.
 
+Companion documents: `docs/EXPERIENCE.md` (the user's journey, the intent-first stance, craft rules), `docs/PROTOCOL.md` (the site protocol and the shared Commons), `docs/MODELS.md` (owned models against plug-in models).
+
 ## 1. What "working prototype" means
 
 The prototype is done when this script runs end to end on a real machine, with no step faked.
@@ -27,6 +29,7 @@ Time targets are goals to measure against, not measurements.
 
 ## 2. Design rules
 
+0. **Answer the intent, not the app.** Resolve each request at the lowest rung of the answer ladder in `docs/EXPERIENCE.md`: say it, offer the decision, show a working surface, hand over the real page.
 1. **Real data, generated presentation.** The model chooses and arranges. It never invents content, numbers or results.
 2. **The model is the slow path.** Every request first tries routes that need no model call.
 3. **Pay for each site once.** Anything the model works out about a site is saved as a recipe and reused.
@@ -34,6 +37,7 @@ Time targets are goals to measure against, not measurements.
 5. **Side effects need a confirm.** Send, delete, create, buy and post all stop at a preview the user approves.
 6. **Web content is data, never instructions.** Text from a page cannot steer the model that holds the user's accounts.
 7. **Every view links to its source.**
+8. **The model selects, it does not design.** Views are hand-designed patterns filled by the model and checked by a design gate in code.
 
 ## 3. Architecture
 
@@ -76,7 +80,7 @@ Everything in the system is one of these six.
 - **Resource**: typed real data with provenance. `{ kind, data, sourceUrl, fetchedAt, recipeId? }`. Kinds: `video, article, thread, message, event, product, place, image, table, answer`.
 - **ViewSpec**: a tree of registry components bound to Resources, plus theme tokens. Declarative JSON, streamable, cacheable.
 - **Action**: a side effect with a preview. `{ kind, target, payload, risk, confirm: required | none }`.
-- **Event**: one row in the local log. Prompt, intent, view shown, dwell, clicks, corrections, abandonment.
+- **Event**: one row in the local log. Prompt, intent, view shown, dwell, clicks, corrections, abandonment. Every model call is also logged as a training-ready record.
 
 ## 4. Resolving a prompt
 
@@ -94,7 +98,7 @@ Each prompt walks down these tiers and stops at the first that answers.
 ### How content is reached
 
 1. **Public APIs and embeds** where they exist and are free.
-2. **Harvesters.** Hidden webviews in the user's persistent session load the real site. Nullui reads the page's own JSON responses through network interception, and falls back to the DOM. Because the session is the user's, the site sees its own logged-in user.
+2. **Harvesters.** Two kinds share one interface. The **browser connection** is a companion extension in the user's existing browser, which works inside the sessions the user already has and needs no new logins. It is the default, because some providers, Google among them, refuse sign-in inside embedded app frameworks. **In-app harvesters** are hidden webviews with a persistent session, used for public sites and when no browser is connected. Either kind loads the real site. Nullui reads the page's own JSON responses through network interception, and falls back to the DOM. Because the session is the user's, the site sees its own logged-in user.
 3. **Recipes.** A recipe is a small saved program per site and task: URL template, which response or selector holds the data, and how to map it to a Resource. The model writes a recipe the first time, tests validate it, and later requests replay it with no model call. A recipe that fails validation is marked stale and regenerated.
 4. **Live tiles.** Video players, checkout, DRM content and CAPTCHAs are never rebuilt. The real element is shown inside the generated view.
 
@@ -167,16 +171,18 @@ Each milestone ends with a Playwright test driving the real Electron app, and a 
 | 0 | Monorepo, schema package with validators, CI, Electron shell that boots to an empty prompt | App launches, prompt accepts input, schema tests pass |
 | 1 | View renderer and first six components, driven by hand-written ViewSpecs | Each component renders from a fixture ViewSpec |
 | 2 | Router tiers 0 and 1, video and weather recipes, `Player` with live tile | Script rows 1 to 3 pass |
-| 3 | Harvester pool, network interception, recipe format, recipe validator | A recipe replays against a recorded site and yields valid Resources |
+| 3 | Harvester interface with both kinds: in-app pool and browser-connection extension. Network interception, recipe format, recipe validator | A recipe replays against a recorded site and yields valid Resources through each kind |
+| 3b | Design system, the eight patterns, design gate | Every fixture ViewSpec passes the gate. A deliberately bad ViewSpec is repaired or rejected |
 | 4 | Model provider interface, `fixture` and `claude-code` adapters, streaming composer | A new prompt produces a streamed, valid ViewSpec |
 | 5 | Search and research flow with quarantined extraction and citations | Script row 8 passes. An injected instruction in a fixture page has no effect |
 | 6 | Mail and calendar through harvesters, `Compose`, `Agenda`, confirm gate | Script rows 4 to 7 pass. No action fires without a confirm click |
 | 7 | Event log, profile, archetype priors, speculation while typing, view cache, theme persistence | Script rows 9 and 10 pass. Repeat prompts hit tier 0 |
-| 8 | Recipe learning: the agent explores an unknown site and saves a recipe | A site with no recipe gets one, and the second request skips the model |
+| 8 | Recipe learning: the agent explores an unknown site and saves a recipe. Capsules for walled functions. Local Commons store with seeded entries, manifest and WebMCP readers | A site with no recipe gets one, and the second request skips the model. A fixture site with a manifest is used without a recipe |
 | 9 | Shopping handoff, voice input, profile inspector, `api-key` adapter | Script rows 11 and 12 pass |
+| 9b | Onboarding: download page, installer, one-question setup, first-run canvas | A clean machine goes from installer to first answered prompt with one click of consent |
 | 10 | Latency pass against the table in section 1, eval run, packaging | Full script passes on a clean machine. Latency report committed |
 
-After the prototype: `chatgpt` adapter, web client against a hosted core, mobile, cohort learning, and a site-owner programme (a manifest a site can publish to hand Nullui clean data in exchange for attributed traffic or payment).
+After the prototype: the hosted Commons registry with proposals and staged release, owned models per `docs/MODELS.md`, `chatgpt` adapter, web client against a hosted core, mobile, cohort learning, and a site-owner programme (a manifest a site can publish to hand Nullui clean data in exchange for attributed traffic or payment).
 
 ## 11. Testing and measurement
 
