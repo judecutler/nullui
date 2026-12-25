@@ -1,0 +1,17 @@
+{
+  "id": "youtube-search",
+  "kind": "video",
+  "vars": ["query"],
+  "request": { "url": "https://www.youtube.com/results?search_query={query}" },
+  "response": { "type": "embedded-json", "variable": "ytInitialData" },
+  "items": { "mode": "find", "key": "videoRenderer" },
+  "fields": {
+    "id": "videoId",
+    "title": "title.runs.0.text",
+    "channel": { "path": "ownerText.runs.0.text", "default": "" },
+    "embedUrl": "https://www.youtube-nocookie.com/embed/{id}?autoplay=1",
+    "poster": "https://i.ytimg.com/vi/{id}/hqdefault.jpg",
+    "url": "https://www.youtube.com/watch?v={id}"
+  },
+  "source": { "label": "YouTube" }
+}

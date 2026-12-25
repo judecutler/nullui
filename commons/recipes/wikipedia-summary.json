@@ -1,0 +1,11 @@
+{
+  "id": "wikipedia-summary",
+  "kind": "summary",
+  "vars": ["topic"],
+  "prepare": { "topic": "underscore" },
+  "request": { "url": "https://en.wikipedia.org/api/rest_v1/page/summary/{topic}" },
+  "response": { "type": "json" },
+  "items": { "mode": "one" },
+  "fields": { "title": "title", "extract": "extract", "image": "thumbnail.source", "url": "content_urls.desktop.page" },
+  "source": { "label": "Wikipedia", "url": "{url}" }
+}

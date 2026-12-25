@@ -1,0 +1,16 @@
+{
+  "id": "open-meteo-forecast",
+  "kind": "day",
+  "vars": ["lat", "lon"],
+  "request": { "url": "https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&timezone=auto" },
+  "response": { "type": "json" },
+  "items": { "mode": "zip", "path": "daily" },
+  "fields": {
+    "date": "time",
+    "hi": { "path": "temperature_2m_max", "transform": "round" },
+    "lo": { "path": "temperature_2m_min", "transform": "round" },
+    "precip": { "path": "precipitation_probability_max", "default": 0 },
+    "sky": { "path": "weather_code", "transform": "wmoSky" }
+  },
+  "source": { "label": "Open-Meteo", "url": "https://open-meteo.com" }
+}

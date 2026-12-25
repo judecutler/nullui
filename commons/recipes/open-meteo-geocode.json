@@ -1,0 +1,10 @@
+{
+  "id": "open-meteo-geocode",
+  "kind": "place",
+  "vars": ["name"],
+  "request": { "url": "https://geocoding-api.open-meteo.com/v1/search?count=1&name={name}" },
+  "response": { "type": "json" },
+  "items": { "mode": "list", "path": "results" },
+  "fields": { "name": "name", "lat": "latitude", "lon": "longitude" },
+  "source": { "label": "Open-Meteo", "url": "https://open-meteo.com" }
+}
