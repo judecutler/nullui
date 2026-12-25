@@ -75,9 +75,15 @@ function Canvas() {
     back();
     document.addEventListener("focusout", back);
     document.addEventListener("pointerup", back);
-    const esc = (e: KeyboardEvent) => { if (e.key === "Escape" && (document.activeElement as HTMLElement | null)?.isContentEditable) voice.current?.focus(); };
-    document.addEventListener("keydown", esc);
-    return () => { document.removeEventListener("focusout", back); document.removeEventListener("pointerup", back); document.removeEventListener("keydown", esc); };
+    // Focus can vanish without an event, for instance when a focused button is removed. So any
+    // key pressed while nothing editable has focus is first given a home, and then lands in the voice.
+    const esc = (e: KeyboardEvent) => {
+      const a = document.activeElement as HTMLElement | null;
+      if (a?.isContentEditable) { if (e.key === "Escape") voice.current?.focus(); return; }
+      if (a !== voice.current) voice.current?.focus({ preventScroll: true });
+    };
+    document.addEventListener("keydown", esc, true);
+    return () => { document.removeEventListener("focusout", back); document.removeEventListener("pointerup", back); document.removeEventListener("keydown", esc, true); };
   }, []);
 
   useEffect(() => { const v = voice.current; if (v) { v.style.height = "auto"; v.style.height = `${v.scrollHeight}px`; } }, [draft]);
